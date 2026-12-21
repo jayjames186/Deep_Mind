@@ -28,7 +28,7 @@ Gracias,Thank you
 
 ## Publish on GitHub Pages
 
-1. Create a GitHub repository and upload `index.html`, `style.css`, `deep-mind.css`, `neural-field.svg`, `app.js`, `math.js`, `algebra2.js`, `max.js`, `calculator.js`, and `.nojekyll` to its root (or push this folder using Git).
+1. Create a GitHub repository and upload `index.html`, `style.css`, `deep-mind.css`, `neural-field.svg`, `app.js`, `naspa-cpe.js`, `math.js`, `algebra2.js`, `max.js`, `calculator.js`, and `.nojekyll` to its root (or push this folder using Git).
 2. In repository **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/ (root)`, and Save.
 3. Open the website URL GitHub shows once deployment completes.
 
@@ -37,6 +37,12 @@ Relative asset paths support both repository Pages sites and custom domains. You
 ## Checks
 
 Run `node --check app.js` and `node test.cjs` for JavaScript syntax and import validation checks.
+
+## NASPA Certified Peer Educator (CPE) Training
+
+My Library includes the supplied NASPA CPE Modules 1–8 study material: eight sets of ten cards (80 total). Search for `NASPA` to find all modules, then study flashcards or take a quiz. The supplied titles, descriptions, questions, and answers are preserved.
+
+The sets are added once for new and returning visitors. Existing study sets stay intact, and edits or deletions of the CPE sets survive reloads. They support the library's existing CSV export and editing tools. Include `naspa-cpe.js` when publishing; it must load before `app.js`. Run `node naspa-cpe-test.cjs` for content, CSV round-trip, and migration checks.
 
 ## Math / Algebra
 
