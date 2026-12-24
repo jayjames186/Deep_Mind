@@ -8,6 +8,14 @@ Open `index.html` in your browser, or serve this folder with any static web serv
 
 Your sets and images are saved in IndexedDB in the current browser. Data does not sync between devices or between local and hosted versions. Export a backup before switching browsers, clearing site data, or moving to GitHub Pages. Private browsing may discard data when closed. The site needs no backend. Optional Google Fonts fall back to system fonts when offline.
 
+## Question images
+
+Open a set, choose **Edit set**, and add a file under the card's **Question image** field. PNG, JPEG, WebP, and GIF files up to 10 MB are supported. CSV backups use `term_image` for an embedded question image and `definition_image` for an embedded definition image.
+
+The question image appears with its question in both flashcards and tests, including full-group sessions and shuffled cards. It remains visible when a flashcard is flipped to its definition; a separate definition image also appears when attached. A definition image is never substituted for a missing question image. Cards that contain only an image on their question side also work.
+
+Choose **View question image** or **View definition image** to open the preview, then select Fit to width, 150%, 200%, or 300% zoom. Zoomed images scroll inside the preview. Close it with the close button or Escape; preview keys do not flip or advance the underlying flashcard. These views use the images already attached to the card; cards without an image show their text as usual.
+
 ## Study-set groups
 
 In **My library**, choose **New group** to create a named group, such as One More Push or NASPA. Open its folder and choose **Add study sets**, select existing sets, and click **Add study sets** to put them in the group. Search helps find sets; selections stay checked when you change the search. Sets already in the group are excluded. Sets from another group move into the chosen group. **Create a set in group** opens the editor with that group selected.
@@ -42,7 +50,7 @@ Gracias,Thank you
 
 ## Publish on GitHub Pages
 
-1. Create a GitHub repository and upload `index.html`, `style.css`, `deep-mind.css`, `groups.css`, `speech.css`, `neural-field.svg`, `app.js`, `naspa-cpe.js`, `math.js`, `algebra2.js`, `max.js`, `calculator.js`, `speech.js`, and `.nojekyll` to its root (or push this folder using Git).
+1. Create a GitHub repository and upload `index.html`, `style.css`, `deep-mind.css`, `groups.css`, `speech.css`, `study-images.css`, `neural-field.svg`, `app.js`, `naspa-cpe.js`, `math.js`, `algebra2.js`, `max.js`, `calculator.js`, `speech.js`, and `.nojekyll` to its root (or push this folder using Git).
 2. In repository **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/ (root)`, and Save.
 3. Open the website URL GitHub shows once deployment completes.
 
@@ -55,6 +63,8 @@ Run `node --check app.js` and `node test.cjs` for JavaScript syntax and import v
 Run `node groups-test.cjs` for group backup compatibility, filtering, validation, empty groups, atomic saves, and storage failure checks. The workspace's `../groups-browser-check.cjs` exercises group management at desktop and phone widths with an isolated Chrome profile and the supplied One-More-Push CSV, including all 217 cards and 20 diagrams.
 
 Run `node group-study-test.cjs` for complete group coverage, root filtering, source sets, images, quiz choices, results, restart/navigation, empty groups, and large tests. The browser checks also complete all 217 flashcards and all 217 quiz questions at phone, tablet, and desktop widths, and verify that CSV export still includes grouped sets.
+
+Run `node study-images-test.cjs` for question/definition image separation, image-only questions, preview validation, zoom, and modal keyboard safety. The workspace's `../study-images-browser-check.cjs` verifies all 20 diagrams from the supplied CSV in individual and group flashcards/tests, including shuffled association, actual image decoding, upload, reload, preview, zoom, and CSV export at phone, tablet, and desktop widths.
 
 ## Read aloud
 

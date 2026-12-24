@@ -1,0 +1,38 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const nodes=new Map(),handlers=new Map();
+function node(id){
+  if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',innerHTML:'',hidden:false,open:false,style:{},listeners:{},classList:{toggle(){}},setAttribute(){},removeAttribute(name){delete this[name];},addEventListener(type,fn){this.listeners[type]=fn;},showModal(){this.open=true;},close(){this.open=false;this.listeners.close?.();}});
+  return nodes.get(id);
+}
+const ctx=vm.createContext({document:{querySelector:node,querySelectorAll(){return [];},addEventListener(type,fn){handlers.set(type,fn);}},window:{scrollTo(){}},crypto:require('node:crypto').webcrypto,setTimeout(){},clearTimeout(){}});
+vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8'),ctx);
+const run=code=>vm.runInContext(code,ctx),data=code=>JSON.parse(JSON.stringify(run(code)));
+ctx.card={front:'Question <script>alert(1)</script>',back:'A definition',frontImage:'data:image/png;base64,AAAA',backImage:'data:image/jpeg;base64,BBBB'};
+assert.deepEqual(data("studyAttachments(card,'front').map(x=>x.side)"),['front']);
+assert.deepEqual(data("studyAttachments(card,'back').map(x=>x.side)"),['front','back']);
+assert.ok(run("studyFace(card,'front')").includes(ctx.card.frontImage));
+assert.ok(!run("studyFace(card,'front')").includes(ctx.card.backImage));
+assert.ok(!run("studyFace(card,'front')").includes('<script>'));
+assert.ok(run("studyFace(card,'back')").includes(ctx.card.frontImage));
+assert.ok(run("studyFace(card,'back')").includes(ctx.card.backImage));
+assert.equal(data("studyAttachments({...card,backImage:card.frontImage},'back')").length,1);
+assert.equal(data("studyAttachments({...card,frontImage:'javascript:alert(1)'},'front')").length,0);
+assert.equal(data("studyAttachments({...card,frontImage:'data:image/svg+xml;base64,AAAA'},'front')").length,0);
+assert.equal(run("studyImageActions({...card,frontImage:''},'front')"),'');
+run("session={mode:'flash',flipped:false,index:0,cards:[card]};openStudyImage('back')");
+assert.equal(node('#studyImageDialog').open,false);
+run("openStudyImage('front')");
+assert.equal(node('#studyImageDialog').open,true);assert.equal(node('#fullStudyImage').src,ctx.card.frontImage);
+assert.equal(node('#studyImageContext').textContent,ctx.card.front);
+node('#studyImageZoom').listeners.change({target:{value:'200'}});assert.equal(node('#studyImageCanvas').style.width,'200%');
+node('#studyImageZoom').listeners.change({target:{value:'900000'}});assert.equal(node('#studyImageCanvas').style.width,'200%');
+handlers.get('keydown')({code:'ArrowRight',target:{tagName:'SELECT'}});assert.equal(run('session.index'),0);
+handlers.get('keydown')({code:'Space',target:{tagName:'SELECT'}});assert.equal(run('session.flipped'),false);
+node('#closeStudyImage').onclick();assert.equal(node('#studyImageDialog').open,false);assert.equal(node('#fullStudyImage').src,undefined);
+run("session.flipped=true;openStudyImage('back')");assert.equal(node('#fullStudyImage').src,ctx.card.backImage);
+assert.equal(node('#studyImageTitle').textContent,'Definition image');node('#closeStudyImage').onclick();
+run("session.mode='quiz';openStudyImage('back')");assert.equal(node('#studyImageDialog').open,false);
+ctx.imageOnly={front:'',back:'Definition',frontImage:ctx.card.frontImage};
+assert.ok(run("studyFace(imageOnly,'front')").includes(ctx.card.frontImage));
+assert.ok(run("studyFace(imageOnly,'back')").includes(ctx.card.frontImage));
+console.log('Passed: question images on both flashcard sides, separate definition images, no answer-image fallback on questions, image-only questions, deduplication, escaping, valid formats, preview/zoom, modal keyboard safety, and image cleanup.');

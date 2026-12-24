@@ -1,0 +1,22 @@
+/* Attachments stay connected to the question in every study mode. */
+#study .flash-face{width:100%;min-width:0}
+.study-attachment{display:block;width:100%;margin-top:22px;white-space:normal}
+#study .flash-face .study-attachment img{display:block;max-width:100%;max-height:min(58vh,560px);width:auto;height:auto;object-fit:contain;margin:0 auto;border-radius:8px}
+.study-image-caption{display:block;font-size:12px;line-height:1.6;color:#94b9d3;margin-top:10px}
+.study-image-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:16px 0}
+.image-field-help{display:block;margin-top:8px;color:#8da6c3;font-size:11px;line-height:1.6;font-weight:400}
+#studyImageDialog{width:min(1100px,96vw);padding:24px}
+#studyImageDialog .dialog-heading{align-items:flex-start}
+#studyImageDialog .dialog-heading h2{margin-bottom:12px}
+#studyImageContext{font-size:14px;line-height:1.7;color:#a7bfd9;overflow-wrap:anywhere;white-space:pre-wrap}
+.study-image-zoom{display:flex;align-items:center;gap:12px;color:#a7bfd9;font-size:13px}
+.study-image-zoom select{min-height:42px}
+.study-image-viewport{overflow:auto;max-height:65vh;overscroll-behavior:contain;background:#081221;border:1px solid #304760;border-radius:10px}
+#studyImageCanvas{width:100%;padding:12px}
+#studyImageCanvas img{display:block;width:100%;max-width:none;height:auto}
+@media(max-width:900px){
+  #studyImageDialog{padding:18px}
+  .study-image-caption,.image-field-help{font-size:13px}
+  .study-image-zoom{font-size:14px;min-height:44px}
+  #study .flash-face .study-attachment img{max-height:55vh}
+}
