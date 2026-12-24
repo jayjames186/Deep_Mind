@@ -6,6 +6,7 @@ const safeImage = s => typeof s === 'string' && /^data:image\/(png|jpeg|webp|gif
 const face = (c, side) => `<div>${esc(c[side])}</div>${safeImage(c[side+'Image']) ? `<img src="${c[side+'Image']}" alt="${side === 'front' ? 'Question' : 'Answer'} image">` : ''}`;
 let db, sets = [], selected, editing, draft = [], session, toastTimer;
 let groups = [], activeGroup = null, groupEditing = null;
+let groupShuffle = true;
 const pickedSets = new Set();
 let addingToGroup = null;
 const groupAddPicked = new Set();
@@ -19,19 +20,38 @@ async function persist(next, nextGroups = groups){const savedGroups=libraryGroup
 function show(name){if(name!=='study'&&typeof stopReadAloud==='function')stopReadAloud();for(const id of ['library','detail','study','math','max','settings','overclock','psychology'])$('#'+id).hidden=id!==name;const active=name==='psychology'?'psychology':name==='overclock'?'overclock':name==='settings'?'settings':name==='math'?'math':name==='max'?'max':'library';for(const id of ['library','math','max','settings','overclock','psychology']){const nav=$('#'+id+'Nav');nav.classList.toggle('active',id===active);nav.setAttribute('aria-current',id===active?'page':'false');}window.scrollTo(0,0);}
 function visibleSets(){
   const query=$('#search').value.trim().toLowerCase();
-  return sets.filter(s=>(activeGroup===null||setGroup(s)===activeGroup)&&(s.title+' '+(s.description||'')).toLowerCase().includes(query));
+  return sets.filter(s=>setGroup(s)===(activeGroup||'')&&(s.title+' '+(s.description||'')).toLowerCase().includes(query));
 }
 function groupOptions(value=''){
   return `<option value="">Ungrouped</option>`+groups.map(name=>`<option value="${esc(name)}" ${name===value?'selected':''}>${esc(name)}</option>`).join('');
 }
 function renderGroupFilters(){
   const chip=(name,label,count,all=false)=>`<button type="button" class="group-chip" ${all?'data-group-all':`data-group-filter="${esc(name)}"`} aria-pressed="${all?activeGroup===null:activeGroup===name}"><span>${esc(label)}</span><span class="group-count">${count}</span></button>`;
-  $('#groupFilters').innerHTML=`<div class="group-views">${chip('','All sets',sets.length,true)}${chip('','Ungrouped',sets.filter(s=>!setGroup(s)).length)}</div><div class="group-list">${groups.map(name=>{
+  const ungrouped=sets.filter(s=>!setGroup(s)).length;
+  $('#groupFilters').innerHTML=`<div class="group-views">${chip('','All sets',ungrouped,true)}${chip('','Ungrouped',ungrouped)}</div><div class="group-list">${groups.map(name=>{
     const count=sets.filter(s=>setGroup(s)===name).length;
     return `<button type="button" class="group-folder" data-group-filter="${esc(name)}" aria-pressed="${activeGroup===name}"><svg class="folder-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 8h18"/></svg><span class="group-folder-info"><strong>${esc(name)}</strong><small>${count} study set${count===1?'':'s'}</small></span><span aria-hidden="true">↗</span></button>`;
   }).join('')}</div>`;
   $('#groupActions').hidden=!activeGroup;
+  renderGroupStudy();
 }
+function groupMembers(name){return name?sets.filter(s=>setGroup(s)===name):[];}
+function groupStudyCards(name){
+  return groupMembers(name).flatMap(s=>s.cards.map(c=>({...c,sourceSetId:s.id,sourceSetTitle:s.title})));
+}
+function renderGroupStudy(){
+  $('#groupStudy').hidden=!activeGroup;
+  if(!activeGroup)return;
+  const members=groupMembers(activeGroup),count=members.reduce((total,s)=>total+s.cards.length,0);
+  $('#groupStudyTitle').textContent=`Study ${activeGroup}`;
+  $('#groupStudySummary').textContent=`${members.length} study set${members.length===1?'':'s'} · ${count} cards. Includes every card in this group.`;
+  $('#studyEntireGroup').disabled=!count;
+  $('#testEntireGroup').disabled=count<2;
+  $('#groupShuffle').checked=groupShuffle;
+}
+$('#studyEntireGroup').onclick=()=>startGroupStudy('flash');
+$('#testEntireGroup').onclick=()=>startGroupStudy('quiz');
+$('#groupShuffle').addEventListener('change',e=>{groupShuffle=e.target.checked;});
 function renderSelection(){
   const visible=visibleSets();
   $('#selectionCount').textContent=`${pickedSets.size} selected`;
@@ -51,12 +71,12 @@ function renderLibrary(){
   if(activeGroup&&!groups.includes(activeGroup))activeGroup=null;
   const filtered=visibleSets(),visibleIds=new Set(filtered.map(s=>s.id));
   for(const id of pickedSets)if(!visibleIds.has(id))pickedSets.delete(id);
-  $('#libraryLabel').textContent=activeGroup===null?'Your study sets':activeGroup||'Ungrouped';
+  $('#libraryLabel').textContent=activeGroup===null?'Sets outside groups':activeGroup||'Ungrouped';
   $('#setCount').textContent=filtered.length;
   renderGroupFilters();
   const target=$('#moveGroup').value;
   $('#moveGroup').innerHTML=groupOptions(groups.includes(target)?target:activeGroup||'');
-  $('#sets').innerHTML=filtered.map(s=>`<article class="set-item"><label class="set-picker"><input type="checkbox" data-pick-set="${esc(s.id)}" aria-label="Select ${esc(s.title)}"><span>Select</span></label><button class="set-card" data-set="${esc(s.id)}"><span class="set-icon">${s.cards.some(c=>c.frontImage||c.backImage)?'▧':'▤'}</span><h3>${esc(s.title)}</h3><p>${esc(s.description || 'A new opportunity to learn something.')}</p><span class="set-group-label">${esc(setGroup(s)||'Ungrouped')}</span><span class="set-meta"><span>${s.cards.length} cards</span><span>Study set ↗</span></span></button></article>`).join('')||`<div class="empty">${$('#search').value.trim()?'No sets match your search in this view.':activeGroup?'This group is empty. Choose Add study sets above to put your existing sets here.':activeGroup===''?'No ungrouped sets. You can create a new set or open a group.':'No sets here yet. Create a set or import your cards to get started.'}</div>`;
+  $('#sets').innerHTML=filtered.map(s=>`<article class="set-item"><label class="set-picker"><input type="checkbox" data-pick-set="${esc(s.id)}" aria-label="Select ${esc(s.title)}"><span>Select</span></label><button class="set-card" data-set="${esc(s.id)}"><span class="set-icon">${s.cards.some(c=>c.frontImage||c.backImage)?'▧':'▤'}</span><h3>${esc(s.title)}</h3><p>${esc(s.description || 'A new opportunity to learn something.')}</p><span class="set-group-label">${esc(setGroup(s)||'Ungrouped')}</span><span class="set-meta"><span>${s.cards.length} cards</span><span>Study set ↗</span></span></button></article>`).join('')||`<div class="empty">${$('#search').value.trim()?'No sets match your search in this view.':activeGroup?'This group is empty. Choose Add study sets above to put your existing sets here.':activeGroup===''?'No ungrouped sets. You can create a new set or open a group.':sets.length?'Your sets are organized into groups. Open a group above to study or test it.':'No sets here yet. Create a set or import your cards to get started.'}</div>`;
   renderSelection();
 }
 function availableGroupSets(){
@@ -195,11 +215,60 @@ function parseDelimited(text,delimiter){const rows=[];let row=[],field='',quoted
 function validateImported(data){if(!data||!['deep-mind','brian-study'].includes(data.format)||data.version!==1||!Array.isArray(data.sets)||!data.sets.length)throw Error('Choose a Deep Mind CSV export or a CSV with term and definition columns.');return data.sets.map(s=>{if(typeof s.title!=='string'||!s.title.trim()||!Array.isArray(s.cards)||!s.cards.length)throw Error('Every imported set must have a title and cards.');if(s.group!==undefined&&(typeof s.group!=='string'||s.group.trim().length>80))throw Error('Group names must be text of up to 80 characters.');return {id:uid(),...(s.group?.trim()?{group:s.group.trim()}:{}),title:s.title.slice(0,120),description:typeof s.description==='string'?s.description.slice(0,300):'',updatedAt:Date.now(),cards:s.cards.map(c=>{if(!c||typeof c.front!=='string'||typeof c.back!=='string')throw Error('Invalid card format.');for(const side of ['front','back']){if(c[side+'Image']&&!safeImage(c[side+'Image']))throw Error('An imported image is invalid.');if(!c[side].trim()&&!c[side+'Image'])throw Error('Every card needs content on both sides.');}return {front:c.front,back:c.back,frontImage:c.frontImage||'',backImage:c.backImage||''};})};});}
 $('#importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>100*1024*1024)throw Error('Please use a backup smaller than 100 MB.');const text=(await file.text()).replace(/^\uFEFF/,'');let data;if(/\.json$/i.test(file.name)){data=JSON.parse(text);}else{data=importDelimited(text,file.name);}const imported=validateImported(data);await persist([...sets,...imported]);activeGroup=null;pickedSets.clear();$('#search').value='';renderLibrary();toast(`Imported ${imported.length} study set${imported.length===1?'':'s'}.`);}catch(err){toast(err instanceof SyntaxError?'That JSON file could not be read.':err.message||'Import failed.');}finally{e.target.value='';}});
 function shuffled(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
-function startStudy(mode){const s=sets.find(s=>s.id===selected);if(!s?.cards.length)return;if(mode==='quiz'&&s.cards.length<2)return toast('Add at least two cards to take a quiz.');session={mode,cards:$('#shuffle')?.checked?shuffled(s.cards):[...s.cards],index:0,flipped:false,score:0,answered:false};show('study');renderStudy();}
-function renderStudy(){if(typeof stopReadAloud==='function')stopReadAloud();const q=session,c=q.cards[q.index];if(!c){if(!q.overclockAwarded&&typeof ocAwardLearning==='function'){ocAwardLearning('study:'+q.mode+':'+selected,(q.mode==='quiz'?'Quiz: ':'Flashcards: ')+(sets.find(x=>x.id===selected)?.title||'Study session'));q.overclockAwarded=true;}$('#study').innerHTML=`<button class="back-button" data-action="detail">← Back to set</button><div class="result"><p class="eyebrow">SESSION COMPLETE</p><h1>${q.mode==='quiz'?`${q.score} / ${q.cards.length}`:'Nicely done.'}</h1><p>${q.mode==='quiz'?'Every attempt makes it stick a little more.':`You reviewed all ${q.cards.length} cards. Keep that curiosity going.`}</p><button class="primary" data-action="restart">Study again ↗</button></div>`;return;}q.answered=false;const side=q.flipped?'back':'front';$('#study').innerHTML=`<button class="back-button" data-action="detail">← Back to set</button><div class="study-top"><h2>${q.mode==='quiz'?'Test your knowledge':'One card at a time.'}</h2><span>${q.index+1} / ${q.cards.length}</span></div><div class="progress"><div style="width:${q.index/q.cards.length*100}%"></div></div>${typeof studySpeechControls==='function'?studySpeechControls():''}<${q.mode==='quiz'?'div':'button'} class="flashcard" ${q.mode==='quiz'?'':'data-action="flip" aria-label="Flip flashcard"'}><span class="face-label">${q.mode==='quiz'?'QUESTION':side==='front'?'TERM / QUESTION':'DEFINITION / ANSWER'}</span><div class="flash-face">${face(c,q.mode==='quiz'?'front':side)}</div>${q.mode==='quiz'?'':'<span class="flip-hint">Click to flip · or press Space</span>'}</${q.mode==='quiz'?'div':'button'}>${q.mode==='quiz'?'<div id="options" class="quiz-options"></div><p id="feedback" role="status" style="margin-top:18px"></p><div class="study-controls"><button class="primary" id="nextQuestion" data-action="next" hidden>Continue →</button></div>':`<div class="study-controls"><button class="secondary" data-action="previous" ${q.index===0?'disabled':''}>← Previous</button><button class="secondary" data-action="flip">Flip card</button><button class="primary" data-action="next">${q.index===q.cards.length-1?'Finish':'Next →'}</button></div>`}`;if(q.mode==='quiz'){const key=x=>x.back+'\0'+x.backImage;const unique=[...new Map(q.cards.filter(x=>key(x)!==key(c)).map(x=>[key(x),x])).values()];q.options=shuffled([c,...shuffled(unique).slice(0,3)]);$('#options').innerHTML=q.options.map((x,i)=>`<button class="quiz-option" data-option="${i}">${face(x,'back')}</button>`).join('');}if(typeof readStudyText==='function')readStudyText();}
-document.addEventListener('click',async e=>{const set=e.target.closest('[data-set]');if(set){selected=set.dataset.set;renderDetail();return;}const option=e.target.closest('[data-option]');if(option&&session&&!session.answered){if(typeof stopReadAloud==='function')stopReadAloud();session.answered=true;const correct=session.options[+option.dataset.option]===session.cards[session.index];if(correct)session.score++;document.querySelectorAll('.quiz-option').forEach((b,i)=>{b.disabled=true;if(session.options[i]===session.cards[session.index])b.classList.add('correct');});if(!correct)option.classList.add('wrong');$('#feedback').textContent=correct?'That’s right!':'Keep going — the correct answer is highlighted.';$('#nextQuestion').hidden=false;return;}const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;if(action==='home')renderLibrary();if(action==='detail')renderDetail();if(action==='edit')openEditor(selected);if(action==='export')exportSets(sets.filter(s=>s.id===selected));if(action==='delete'&&confirm('Delete this study set? Export it first if you want to keep a backup.')){try{await persist(sets.filter(s=>s.id!==selected));renderLibrary();toast('Study set deleted.');}catch{toast('Could not delete this set.');}}if(action==='flash'||action==='quiz')startStudy(action);if(action==='restart')startStudy(session.mode);if(action==='flip'){session.flipped=!session.flipped;renderStudy();}if(action==='next'){session.index++;session.flipped=false;renderStudy();}if(action==='previous'&&session.index>0){session.index--;session.flipped=false;renderStudy();}});
+function startStudy(mode){
+  const s=sets.find(s=>s.id===selected);
+  if(!s?.cards.length)return;
+  if(mode==='quiz'&&s.cards.length<2)return toast('Add at least two cards to take a quiz.');
+  const shuffle=$('#shuffle')?.checked||false;
+  session={scope:'set',setId:s.id,title:s.title,setCount:1,shuffle,mode,cards:shuffle?shuffled(s.cards):[...s.cards],index:0,flipped:false,score:0,answered:false};
+  show('study');renderStudy();
+}
+function startGroupStudy(mode,name=activeGroup,shuffle=groupShuffle){
+  if(!name||!groups.includes(name))return toast('Open a group to start studying.');
+  const members=groupMembers(name),cards=groupStudyCards(name);
+  if(!cards.length)return toast('Add study sets to this group first.');
+  if(mode==='quiz'&&cards.length<2)return toast('Add at least two cards to take a group test.');
+  session={scope:'group',group:name,title:name,setCount:members.length,shuffle,mode,cards:shuffle?shuffled(cards):cards,index:0,flipped:false,score:0,answered:false};
+  show('study');renderStudy();
+}
+function returnToStudyGroup(){
+  if(!session||session.scope!=='group')return renderLibrary();
+  activeGroup=groups.includes(session.group)?session.group:null;
+  pickedSets.clear();$('#search').value='';renderLibrary();
+}
+function restartStudy(){
+  if(session.scope==='group')startGroupStudy(session.mode,session.group,session.shuffle);
+  else startStudy(session.mode);
+}
+function renderStudy(){
+  if(typeof stopReadAloud==='function')stopReadAloud();
+  const q=session,c=q.cards[q.index],isGroup=q.scope==='group';
+  const back=`<button class="back-button" data-action="${isGroup?'study-group':'detail'}">&larr; Back to ${isGroup?'group':'set'}</button>`;
+  if(!c){
+    if(!q.overclockAwarded&&typeof ocAwardLearning==='function'){
+      const source=isGroup?'group:'+q.group:q.setId;
+      const title=(isGroup?(q.mode==='quiz'?'Group test: ':'Group flashcards: '):(q.mode==='quiz'?'Quiz: ':'Flashcards: '))+q.title;
+      ocAwardLearning('study:'+q.mode+':'+source,title);q.overclockAwarded=true;
+    }
+    const summary=isGroup?`${q.mode==='quiz'?'You answered':'You reviewed'} all ${q.cards.length} ${q.mode==='quiz'?'questions':'cards'} across ${q.setCount} study set${q.setCount===1?'':'s'}.${q.mode==='quiz'?' '+Math.round(q.score/q.cards.length*1000)/10+'% correct.':''}`:q.mode==='quiz'?'Every attempt makes it stick a little more.':`You reviewed all ${q.cards.length} cards. Keep that curiosity going.`;
+    $('#study').innerHTML=`${back}<div class="result"><p class="eyebrow">${isGroup?esc(q.title)+' &middot; ':''}SESSION COMPLETE</p><h1>${q.mode==='quiz'?`${q.score} / ${q.cards.length}`:'Nicely done.'}</h1><p>${summary}</p><button class="primary" data-action="restart">${q.mode==='quiz'?'Take test again':'Study again'} &rarr;</button></div>`;
+    return;
+  }
+  q.answered=false;
+  const side=q.flipped?'back':'front';
+  const heading=isGroup?`<div><p class="eyebrow">${q.mode==='quiz'?'GROUP TEST':'GROUP FLASHCARDS'}</p><h2>${esc(q.title)}</h2></div>`:`<h2>${q.mode==='quiz'?'Test your knowledge':'One card at a time.'}</h2>`;
+  $('#study').innerHTML=`${back}<div class="study-top">${heading}<span>${q.index+1} / ${q.cards.length}</span></div>${isGroup?`<p class="group-card-source">From ${esc(c.sourceSetTitle)}</p>`:''}<div class="progress"><div style="width:${q.index/q.cards.length*100}%"></div></div>${typeof studySpeechControls==='function'?studySpeechControls():''}<${q.mode==='quiz'?'div':'button'} class="flashcard" ${q.mode==='quiz'?'':'data-action="flip" aria-label="Flip flashcard"'}><span class="face-label">${q.mode==='quiz'?'QUESTION':side==='front'?'TERM / QUESTION':'DEFINITION / ANSWER'}</span><div class="flash-face">${face(c,q.mode==='quiz'?'front':side)}</div>${q.mode==='quiz'?'':'<span class="flip-hint">Click to flip &middot; or press Space</span>'}</${q.mode==='quiz'?'div':'button'}>${q.mode==='quiz'?'<div id="options" class="quiz-options"></div><p id="feedback" role="status" style="margin-top:18px"></p><div class="study-controls"><button class="primary" id="nextQuestion" data-action="next" hidden>Continue &rarr;</button></div>':`<div class="study-controls"><button class="secondary" data-action="previous" ${q.index===0?'disabled':''}>&larr; Previous</button><button class="secondary" data-action="flip">Flip card</button><button class="primary" data-action="next">${q.index===q.cards.length-1?'Finish':'Next &rarr;'}</button></div>`}`;
+  if(q.mode==='quiz'){
+    const key=x=>JSON.stringify([x.back,x.backImage||'']);
+    const unique=[...new Map(q.cards.filter(x=>key(x)!==key(c)).map(x=>[key(x),x])).values()];
+    q.options=shuffled([c,...shuffled(unique).slice(0,3)]);
+    $('#options').innerHTML=q.options.map((x,i)=>`<button class="quiz-option" data-option="${i}">${face(x,'back')}</button>`).join('');
+  }
+  if(typeof readStudyText==='function')readStudyText();
+}
+document.addEventListener('click',async e=>{const set=e.target.closest('[data-set]');if(set){selected=set.dataset.set;renderDetail();return;}const option=e.target.closest('[data-option]');if(option&&session&&!session.answered){if(typeof stopReadAloud==='function')stopReadAloud();session.answered=true;const correct=session.options[+option.dataset.option]===session.cards[session.index];if(correct)session.score++;document.querySelectorAll('.quiz-option').forEach((b,i)=>{b.disabled=true;if(session.options[i]===session.cards[session.index])b.classList.add('correct');});if(!correct)option.classList.add('wrong');$('#feedback').textContent=correct?'That’s right!':'Keep going — the correct answer is highlighted.';$('#nextQuestion').hidden=false;return;}const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;if(action==='home')renderLibrary();if(action==='detail')renderDetail();if(action==='study-group')returnToStudyGroup();if(action==='edit')openEditor(selected);if(action==='export')exportSets(sets.filter(s=>s.id===selected));if(action==='delete'&&confirm('Delete this study set? Export it first if you want to keep a backup.')){try{await persist(sets.filter(s=>s.id!==selected));renderLibrary();toast('Study set deleted.');}catch{toast('Could not delete this set.');}}if(action==='flash'||action==='quiz')startStudy(action);if(action==='restart')restartStudy();if(action==='flip'){session.flipped=!session.flipped;renderStudy();}if(action==='next'){session.index++;session.flipped=false;renderStudy();}if(action==='previous'&&session.index>0){session.index--;session.flipped=false;renderStudy();}});
 document.addEventListener('keydown',e=>{if($('#study').hidden||$('#editor').open||session?.mode!=='flash'||!session.cards[session.index]||/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();session.flipped=!session.flipped;renderStudy();}if(e.code==='ArrowRight'){session.index++;session.flipped=false;renderStudy();}if(e.code==='ArrowLeft'&&session.index>0){session.index--;session.flipped=false;renderStudy();}});
-$('#newSet').onclick=()=>openEditor();$('#closeEditor').onclick=()=>$('#editor').close();$('#addCard').onclick=()=>{draft.push(blank());renderEditors();$('#cardEditors').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});};$('#libraryNav').onclick=renderLibrary;$('#search').oninput=renderLibrary;$('#importBtn').onclick=()=>$('#importFile').click();$('#exportBtn').onclick=()=>sets.length?exportSets(sets):toast('Create a study set first.');$('#quickStudy').onclick=()=>{if(!sets.length)return openEditor();selected=sets[0].id;renderDetail();startStudy('flash');};
+$('#newSet').onclick=()=>openEditor();$('#closeEditor').onclick=()=>$('#editor').close();$('#addCard').onclick=()=>{draft.push(blank());renderEditors();$('#cardEditors').lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});};$('#libraryNav').onclick=renderLibrary;$('#search').oninput=renderLibrary;$('#importBtn').onclick=()=>$('#importFile').click();$('#exportBtn').onclick=()=>sets.length?exportSets(sets):toast('Create a study set first.');$('#quickStudy').onclick=()=>{if(activeGroup)return startGroupStudy('flash');const first=visibleSets()[0];if(!first)return sets.length?toast('Open a group or create a set to start studying.'):openEditor();selected=first.id;renderDetail();startStudy('flash');};
 const spanishPhraseSet = {
   "id": "deep-mind-spanish-phrases-v1",
   "title": "Spanish Phrases — Everyday Conversations",

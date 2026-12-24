@@ -14,6 +14,10 @@ In **My library**, choose **New group** to create a named group, such as One Mor
 
 You can also open **All sets**, select individual sets or **Select visible sets**, choose a destination in **Move to**, and click **Move selected**. Search narrows the sets selected by Select visible sets. Each set can belong to one group; choose **Ungrouped** to remove its assignment. The set editor also includes a Group selector, and new sets default to the group you are viewing.
 
+**All sets** lists only sets outside groups. Once assigned, a set disappears from that list and appears inside its group folder. Moving it to Ungrouped or removing the group makes it visible in All sets again. Folder counts show the number of sets in each group.
+
+Inside a group, **Study entire group** combines every card from every member set into one flashcard session. **Test entire group** creates one multiple-choice question per card, with no question limit; answer choices come from that group. Both include every card even if a search is filtering the set list. Use **Shuffle cards** to mix their order, or turn it off to study in set order. Each card/question shows its source set. Read-aloud uses the existing settings, including definitions when flashcards are flipped. The result shows the total covered and the test's score and percentage. **Back to group** returns to the folder; restarting starts another full group session. Empty groups cannot start a session, and tests require at least two cards. Sessions are kept until you leave or reload the page, as with individual-set sessions.
+
 Use the group buttons to filter the library. **Rename group** updates all its member sets. **Remove group** moves its sets to Ungrouped without deleting cards. Groups, including empty ones, stay saved in this browser across reloads. Existing libraries begin in Ungrouped; no study content is changed automatically.
 
 CSV backups include group assignments in the optional `set_group` column. Existing CSV, TSV, and JSON backups still import; backups without groups import into Ungrouped. Imports restore populated groups and reuse matching group names. Empty groups have no card rows and are not included in CSV exports. The header's Export CSV continues to export the entire library, even when a group or search filter is active.
@@ -49,6 +53,8 @@ Relative asset paths support both repository Pages sites and custom domains. You
 Run `node --check app.js` and `node test.cjs` for JavaScript syntax and import validation checks.
 
 Run `node groups-test.cjs` for group backup compatibility, filtering, validation, empty groups, atomic saves, and storage failure checks. The workspace's `../groups-browser-check.cjs` exercises group management at desktop and phone widths with an isolated Chrome profile and the supplied One-More-Push CSV, including all 217 cards and 20 diagrams.
+
+Run `node group-study-test.cjs` for complete group coverage, root filtering, source sets, images, quiz choices, results, restart/navigation, empty groups, and large tests. The browser checks also complete all 217 flashcards and all 217 quiz questions at phone, tablet, and desktop widths, and verify that CSV export still includes grouped sets.
 
 ## Read aloud
 

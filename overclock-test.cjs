@@ -20,7 +20,7 @@ assert.throws(()=>run("ocFromCsv('term,definition\\nHola,Hello')"));
 ctx.bad=data('ocState');ctx.bad.quests[0].category='invalid';assert.throws(()=>run('ocValidateState(bad)'));
 ctx.bad=data('ocState');ctx.bad.logs[0].xp=-1;assert.throws(()=>run('ocValidateState(bad)'));
 ctx.bad=data('ocState');ctx.bad.logs.push(ctx.bad.logs[0]);assert.throws(()=>run('ocValidateState(bad)'));
-run("sets=[{id:'test-set',title:'Test cards',cards:[{front:'A',back:'B'}]}];selected='test-set';session={mode:'flash',cards:sets[0].cards,index:1};renderStudy();renderStudy()");assert.equal(run("ocState.logs.filter(l=>l.questId==='study:flash:test-set').length"),1);
+run("sets=[{id:'test-set',title:'Test cards',cards:[{front:'A',back:'B'}]}];selected='test-set';startStudy('flash');session.index=1;renderStudy();renderStudy()");assert.equal(run("ocState.logs.filter(l=>l.questId==='study:flash:test-set').length"),1);
 run("mathSubject='algebra';mathSession={topic:'brackets',correct:6,assisted:4};renderMathSummary();renderMathSummary()");assert.equal(run("ocState.logs.filter(l=>l.questId==='math:algebra:brackets').length"),1);
 run("maxCurrent=0;answerMax(maxLessons[0].correct,{classList:{add(){}}});answerMax(maxLessons[0].correct,{classList:{add(){}}})");assert.equal(run("ocState.logs.filter(l=>l.questId==='max:stack').length"),1);
 run("ocAwardLearning('test7','Test 7');ocAwardLearning('test8','Test 8')");assert.equal(run('ocStats().xp'),200);assert.equal(run('ocStats().level'),2);assert.equal(run('ocStats().progress'),0);
