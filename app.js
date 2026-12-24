@@ -7,6 +7,8 @@ const face = (c, side) => `<div>${esc(c[side])}</div>${safeImage(c[side+'Image']
 let db, sets = [], selected, editing, draft = [], session, toastTimer;
 let groups = [], activeGroup = null, groupEditing = null;
 const pickedSets = new Set();
+let addingToGroup = null;
+const groupAddPicked = new Set();
 const setGroup = s => typeof s.group === 'string' ? s.group.trim().slice(0,80) : '';
 function libraryGroups(items, names = []) {
   return [...new Set([...names.filter(n=>typeof n==='string').map(n=>n.trim().slice(0,80)), ...items.map(setGroup)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -24,7 +26,10 @@ function groupOptions(value=''){
 }
 function renderGroupFilters(){
   const chip=(name,label,count,all=false)=>`<button type="button" class="group-chip" ${all?'data-group-all':`data-group-filter="${esc(name)}"`} aria-pressed="${all?activeGroup===null:activeGroup===name}"><span>${esc(label)}</span><span class="group-count">${count}</span></button>`;
-  $('#groupFilters').innerHTML=chip('','All sets',sets.length,true)+chip('','Ungrouped',sets.filter(s=>!setGroup(s)).length)+groups.map(name=>chip(name,name,sets.filter(s=>setGroup(s)===name).length)).join('');
+  $('#groupFilters').innerHTML=`<div class="group-views">${chip('','All sets',sets.length,true)}${chip('','Ungrouped',sets.filter(s=>!setGroup(s)).length)}</div><div class="group-list">${groups.map(name=>{
+    const count=sets.filter(s=>setGroup(s)===name).length;
+    return `<button type="button" class="group-folder" data-group-filter="${esc(name)}" aria-pressed="${activeGroup===name}"><svg class="folder-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 8h18"/></svg><span class="group-folder-info"><strong>${esc(name)}</strong><small>${count} study set${count===1?'':'s'}</small></span><span aria-hidden="true">↗</span></button>`;
+  }).join('')}</div>`;
   $('#groupActions').hidden=!activeGroup;
 }
 function renderSelection(){
@@ -51,9 +56,62 @@ function renderLibrary(){
   renderGroupFilters();
   const target=$('#moveGroup').value;
   $('#moveGroup').innerHTML=groupOptions(groups.includes(target)?target:activeGroup||'');
-  $('#sets').innerHTML=filtered.map(s=>`<article class="set-item"><label class="set-picker"><input type="checkbox" data-pick-set="${esc(s.id)}" aria-label="Select ${esc(s.title)}"><span>Select</span></label><button class="set-card" data-set="${esc(s.id)}"><span class="set-icon">${s.cards.some(c=>c.frontImage||c.backImage)?'▧':'▤'}</span><h3>${esc(s.title)}</h3><p>${esc(s.description || 'A new opportunity to learn something.')}</p><span class="set-group-label">${esc(setGroup(s)||'Ungrouped')}</span><span class="set-meta"><span>${s.cards.length} cards</span><span>Study set ↗</span></span></button></article>`).join('')||`<div class="empty">${$('#search').value.trim()?'No sets match your search in this view.':activeGroup!==null?'No sets in this group yet. Select sets in All sets and move them here, or create a set.':'No sets here yet. Create a set or import your cards to get started.'}</div>`;
+  $('#sets').innerHTML=filtered.map(s=>`<article class="set-item"><label class="set-picker"><input type="checkbox" data-pick-set="${esc(s.id)}" aria-label="Select ${esc(s.title)}"><span>Select</span></label><button class="set-card" data-set="${esc(s.id)}"><span class="set-icon">${s.cards.some(c=>c.frontImage||c.backImage)?'▧':'▤'}</span><h3>${esc(s.title)}</h3><p>${esc(s.description || 'A new opportunity to learn something.')}</p><span class="set-group-label">${esc(setGroup(s)||'Ungrouped')}</span><span class="set-meta"><span>${s.cards.length} cards</span><span>Study set ↗</span></span></button></article>`).join('')||`<div class="empty">${$('#search').value.trim()?'No sets match your search in this view.':activeGroup?'This group is empty. Choose Add study sets above to put your existing sets here.':activeGroup===''?'No ungrouped sets. You can create a new set or open a group.':'No sets here yet. Create a set or import your cards to get started.'}</div>`;
   renderSelection();
 }
+function availableGroupSets(){
+  const query=$('#groupSetSearch').value.trim().toLowerCase();
+  return sets.filter(s=>setGroup(s)!==addingToGroup&&(s.title+' '+(s.description||'')).toLowerCase().includes(query));
+}
+function updateGroupAddSelection(){
+  const visible=availableGroupSets();
+  $('#groupAddCount').textContent=`${groupAddPicked.size} selected`;
+  $('#confirmAddGroupSets').disabled=!groupAddPicked.size;
+  $('#confirmAddGroupSets').textContent=groupAddPicked.size?`Add ${groupAddPicked.size} study set${groupAddPicked.size===1?'':'s'}`:'Add study sets';
+  $('#selectGroupCandidates').disabled=!visible.length;
+  $('#selectGroupCandidates').checked=visible.length>0&&visible.every(s=>groupAddPicked.has(s.id));
+  $('#selectGroupCandidates').indeterminate=visible.some(s=>groupAddPicked.has(s.id))&&!$('#selectGroupCandidates').checked;
+  for(const box of document.querySelectorAll('[data-group-add]'))box.checked=groupAddPicked.has(box.dataset.groupAdd);
+}
+function renderGroupAddPicker(){
+  $('#groupSetChoices').innerHTML=availableGroupSets().map(s=>`<label class="group-set-choice"><input type="checkbox" data-group-add="${esc(s.id)}"><span><strong>${esc(s.title)}</strong><small>${s.cards.length} cards · ${esc(setGroup(s)?'Move from '+setGroup(s):'Ungrouped')}</small></span></label>`).join('')||`<p class="group-picker-empty">${$('#groupSetSearch').value.trim()?'No study sets match your search.':sets.length?'All your study sets are already in this group.':'Create or import study sets first, then add them here.'}</p>`;
+  updateGroupAddSelection();
+}
+function openGroupSetPicker(){
+  if(!activeGroup||!groups.includes(activeGroup))return;
+  addingToGroup=activeGroup;groupAddPicked.clear();
+  $('#groupAddName').textContent=addingToGroup;
+  $('#groupSetSearch').value='';$('#groupAddError').textContent='';
+  renderGroupAddPicker();$('#groupSetsDialog').showModal();$('#groupSetSearch').focus();
+}
+async function addSetsToGroup(event){
+  event.preventDefault();
+  if(!groupAddPicked.size)return;
+  if(!groups.includes(addingToGroup)){$('#groupAddError').textContent='This group is no longer available. Close this window and choose another group.';return;}
+  const count=sets.filter(s=>groupAddPicked.has(s.id)&&setGroup(s)!==addingToGroup).length;
+  $('#confirmAddGroupSets').disabled=true;
+  try{
+    await persist(sets.map(s=>groupAddPicked.has(s.id)?{...s,group:addingToGroup}:s));
+    activeGroup=addingToGroup;pickedSets.clear();$('#search').value='';
+    $('#groupSetsDialog').close();groupAddPicked.clear();renderLibrary();
+    toast(`${count} study set${count===1?'':'s'} added to ${addingToGroup}.`);
+  }catch{$('#groupAddError').textContent='Could not add these study sets. Please try again.';updateGroupAddSelection();}
+}
+$('#addGroupSets').onclick=openGroupSetPicker;
+$('#createGroupSet').onclick=()=>openEditor();
+$('#closeGroupSets').onclick=()=>$('#groupSetsDialog').close();
+$('#cancelGroupSets').onclick=()=>$('#groupSetsDialog').close();
+$('#groupSetSearch').addEventListener('input',renderGroupAddPicker);
+$('#groupSetsForm').addEventListener('submit',addSetsToGroup);
+$('#groupSetChoices').addEventListener('change',e=>{
+  if(!e.target.matches('[data-group-add]'))return;
+  if(e.target.checked)groupAddPicked.add(e.target.dataset.groupAdd);else groupAddPicked.delete(e.target.dataset.groupAdd);
+  updateGroupAddSelection();
+});
+$('#selectGroupCandidates').addEventListener('change',e=>{
+  for(const s of availableGroupSets())if(e.target.checked)groupAddPicked.add(s.id);else groupAddPicked.delete(s.id);
+  updateGroupAddSelection();
+});
 function openGroupEditor(rename=false){
   groupEditing=rename?activeGroup:null;
   $('#groupEditorTitle').textContent=rename?'Rename group':'Create a group';
@@ -72,7 +130,8 @@ async function saveGroup(event){
     const next=previous?sets.map(s=>setGroup(s)===previous?{...s,group:name}:s):sets;
     await persist(next,[...groups.filter(g=>g!==previous),name]);
     activeGroup=name;pickedSets.clear();$('#search').value='';
-    $('#groupDialog').close();renderLibrary();toast(previous?'Group renamed.':'Group created. Select sets in All sets to add them.');
+    $('#groupDialog').close();renderLibrary();toast(previous?'Group renamed.':'Group created. Choose Add study sets to fill it.');
+    if(!previous)$('#addGroupSets').focus();
   }catch{$('#groupError').textContent='Could not save this group. Please try again.';}
   finally{$('#saveGroup').disabled=false;}
 }

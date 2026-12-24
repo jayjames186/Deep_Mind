@@ -2,7 +2,16 @@
 .group-panel{margin-top:32px;padding:22px;background:#0d192b;border:1px solid #243b55;border-radius:14px}
 .group-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
 .group-heading h2{font-size:16px;margin:0;color:#d6e6f9}
-.group-filters{display:flex;flex-wrap:wrap;gap:9px}
+.group-views{display:flex;flex-wrap:wrap;gap:9px}
+.group-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.group-list:empty{display:none}
+.group-folder{display:flex;align-items:center;gap:14px;min-width:0;padding:18px;background:#112137;border:1px solid #304760;border-radius:12px;color:#a9c2dc;text-align:left;font:inherit}
+.group-folder:hover{border-color:#5fb9d7;background:#143047}
+.group-folder[aria-pressed=true]{background:#163b51;border-color:#64cbe9;color:#d7f6ff}
+.folder-symbol{width:30px;height:30px;flex-shrink:0;color:#7ddcff}
+.group-folder-info{flex:1;min-width:0}
+.group-folder-info strong{display:block;font-size:14px;overflow-wrap:anywhere;line-height:1.5}
+.group-folder-info small{display:block;margin-top:5px;font-size:12px;color:#8cb6d0}
 .group-chip{display:flex;align-items:center;gap:10px;max-width:100%;padding:10px 14px;border:1px solid #304760;border-radius:24px;background:#112137;color:#a9c2dc;font:inherit;font-size:12px;text-align:left}
 .group-chip>span:first-child{min-width:0;overflow-wrap:anywhere}
 .group-chip[aria-pressed=true]{color:#d7f6ff;background:#163b51;border-color:#64cbe9}
@@ -11,7 +20,7 @@
 .library-toolbar h2 #libraryLabel{font:inherit;background:none;padding:0;margin:0;color:inherit;border-radius:0;overflow-wrap:anywhere}
 .library-toolbar h2{min-width:0}
 .library-toolbar #setCount{display:inline-block}
-.group-actions{display:flex;gap:18px;margin:-8px 0 18px;flex-wrap:wrap}
+.group-actions{display:flex;align-items:center;gap:14px;margin:-8px 0 18px;flex-wrap:wrap}
 .selection-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px;padding:14px 16px;background:#0d192b;border:1px solid #243b55;border-radius:12px;color:#91abc6;font-size:12px}
 .select-visible{display:flex;align-items:center;gap:8px;margin:0;font-size:12px;cursor:pointer}
 .select-visible input,.set-picker input{accent-color:#67d9ff;width:18px;height:18px;margin:0;flex-shrink:0}
@@ -32,11 +41,31 @@
 #groupDialog{width:min(440px,94vw)}
 #groupDialog .dialog-heading h2{font-size:22px}
 .group-error{font-size:13px;line-height:1.6;color:#f2ab9a;margin:0}
+#groupSetsDialog{width:min(650px,94vw)}
+#groupSetsTitle{font-size:23px;margin-bottom:12px}
+.group-picker-destination{font-size:15px;color:#91abc6;line-height:1.6;overflow-wrap:anywhere;margin:0 0 8px}
+.group-picker-destination strong{color:#8edfff}
+.group-picker-help{font-size:13px;color:#91abc6;line-height:1.7;margin-bottom:20px}
+.group-picker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;color:#91abc6;font-size:12px}
+.group-picker-toolbar label{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;min-height:36px}
+.group-picker-toolbar input,.group-set-choice input{accent-color:#67d9ff;width:18px;height:18px;flex-shrink:0;margin:0}
+.group-set-choices{display:grid;gap:10px;max-height: min(40vh,380px);overflow-y:auto;overscroll-behavior:contain;margin-bottom:16px;padding:3px}
+.group-set-choice{display:flex;align-items:center;gap:14px;padding:16px;background:#112137;border:1px solid #304760;border-radius:10px;margin:0;cursor:pointer;min-width:0}
+.group-set-choice:has(input:checked){border-color:#64cbe9;background:#163b51}
+.group-set-choice:has(input:focus-visible){outline:2px solid #67d9ff;outline-offset:1px}
+.group-set-choice>span{min-width:0}
+.group-set-choice strong{display:block;font-size:14px;line-height:1.5;color:#d6e6f9;overflow-wrap:anywhere}
+.group-set-choice small{display:block;font-weight:400;font-size:12px;line-height:1.5;margin-top:6px;color:#91abc6;overflow-wrap:anywhere}
+.group-picker-empty{padding:20px;text-align:center;color:#91abc6;font-size:14px;line-height:1.7}
 select:focus-visible{outline:2px solid #67d9ff;outline-offset:3px}
 @media(max-width:900px){
   .group-panel{padding:18px;margin-top:24px}
   .group-chip{font-size:14px;min-height:44px;padding:10px 14px}
   .group-count{font-size:12px}
+  .group-folder{min-height:80px}
+  .group-folder-info strong,.group-set-choice strong{font-size:16px}
+  .group-picker-help,.group-picker-toolbar label{font-size:14px}
+  .group-picker-toolbar label{min-height:44px}
   .selection-toolbar{padding:14px;gap:12px}
   .select-visible{font-size:14px;min-height:44px}
   .move-controls{width:100%;margin-left:0}

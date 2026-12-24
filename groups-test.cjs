@@ -37,8 +37,16 @@ elements.get('#search').value = 'spanish';
 assert.equal(data('visibleSets()').length, 0);
 run('activeGroup=null');
 assert.equal(data('visibleSets()')[0].id, 'two');
+run("addingToGroup='Science'");
+assert.deepEqual(data('availableGroupSets().map(s=>s.id)'), ['two']);
+elements.get('#groupSetSearch').value = 'Cells';
+assert.equal(data('availableGroupSets()').length, 0);
+elements.get('#groupSetSearch').value = 'Spanish';
+assert.equal(data('availableGroupSets()')[0].id, 'two');
 run("groups=['<img src=x onerror=alert(1)>']");
 assert.ok(!run('groupOptions()').includes('<img'));
+run('renderGroupFilters()');
+assert.ok(!elements.get('#groupFilters').innerHTML.includes('<img'));
 
 (async () => {
   const memory = new Map();

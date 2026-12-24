@@ -10,7 +10,9 @@ Your sets and images are saved in IndexedDB in the current browser. Data does no
 
 ## Study-set groups
 
-In **My library**, choose **New group** to create a named group, such as One More Push or NASPA. Open **All sets**, select individual sets or **Select visible sets**, choose a destination in **Move to**, and click **Move selected**. Search narrows the sets selected by Select visible sets. Each set can belong to one group; choose **Ungrouped** to remove its assignment. The set editor also includes a Group selector, and new sets default to the group you are viewing.
+In **My library**, choose **New group** to create a named group, such as One More Push or NASPA. Open its folder and choose **Add study sets**, select existing sets, and click **Add study sets** to put them in the group. Search helps find sets; selections stay checked when you change the search. Sets already in the group are excluded. Sets from another group move into the chosen group. **Create a set in group** opens the editor with that group selected.
+
+You can also open **All sets**, select individual sets or **Select visible sets**, choose a destination in **Move to**, and click **Move selected**. Search narrows the sets selected by Select visible sets. Each set can belong to one group; choose **Ungrouped** to remove its assignment. The set editor also includes a Group selector, and new sets default to the group you are viewing.
 
 Use the group buttons to filter the library. **Rename group** updates all its member sets. **Remove group** moves its sets to Ungrouped without deleting cards. Groups, including empty ones, stay saved in this browser across reloads. Existing libraries begin in Ungrouped; no study content is changed automatically.
 
