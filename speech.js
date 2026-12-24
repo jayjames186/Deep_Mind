@@ -72,14 +72,19 @@ function speakReadAloud(text, target = 'study') {
   try {speechEngine.speak(utterance);}
   catch {speechUtterance = null; speechStatus(target, 'Chrome could not start reading. Try another voice in Settings.');}
 }
-function studySpeechControls() {
-  if (!speechSupported || !speechPreferences.enabled || session.mode === 'flash' && session.flipped) return '';
-  const text = session.cards[session.index]?.front?.trim();
-  return `<div class="study-speech"><button type="button" class="secondary" id="readStudySpeech" ${text ? '' : 'disabled'}>${session.mode === 'quiz' ? 'Read question' : 'Read term'}</button><button type="button" class="text-button" id="stopStudySpeech" disabled>Stop reading</button><span id="speechStudyStatus" role="status" aria-live="polite">${text ? '' : 'This card has no text to read.'}</span></div>`;
+function studySpeechText() {
+  const side = session.mode === 'flash' && session.flipped ? 'back' : 'front';
+  return session.cards[session.index]?.[side] || '';
 }
-function readStudyQuestion() {
-  if (!speechPreferences.enabled || !speechSupported || $('#study').hidden || session.mode === 'flash' && session.flipped) return;
-  const text = session.cards[session.index]?.front;
+function studySpeechControls() {
+  if (!speechSupported || !speechPreferences.enabled) return '';
+  const text = studySpeechText().trim();
+  const label = session.mode === 'quiz' ? 'Read question' : session.flipped ? 'Read definition' : 'Read term';
+  return `<div class="study-speech"><button type="button" class="secondary" id="readStudySpeech" ${text ? '' : 'disabled'}>${label}</button><button type="button" class="text-button" id="stopStudySpeech" disabled>Stop reading</button><span id="speechStudyStatus" role="status" aria-live="polite">${text ? '' : 'This side has no text to read.'}</span></div>`;
+}
+function readStudyText() {
+  if (!speechPreferences.enabled || !speechSupported || $('#study').hidden) return;
+  const text = studySpeechText();
   if (typeof text === 'string' && text.trim()) speakReadAloud(text);
 }
 function refreshSpeechVoices() {
@@ -93,7 +98,7 @@ function refreshSpeechVoices() {
   }
 }
 function speechSettingsMarkup() {
-  return `<section class="settings-panel speech-settings" aria-labelledby="speechSettingsTitle"><div class="settings-title"><div><h2 id="speechSettingsTitle">Read aloud</h2><p>Let Chrome read flashcard terms and quiz questions aloud as you study.</p></div></div><label class="speech-toggle"><input type="checkbox" id="speechEnabled" ${speechPreferences.enabled ? 'checked' : ''} ${speechSupported ? '' : 'disabled'}><span>Read flashcard terms and quiz questions aloud</span></label><p class="speech-settings-help">Answers and answer choices stay silent. You can replay a term or question, or stop reading at any time.</p><div class="speech-voice-fields"><label for="speechGender">Voice gender<select id="speechGender" ${speechSupported ? '' : 'disabled'}><option value="default">Browser default / all voices</option><option value="female">Female</option><option value="male">Male</option></select></label><label for="speechVoice">Voice<select id="speechVoice" aria-describedby="speechVoiceHelp"></select></label></div><p id="speechVoiceHelp" class="speech-settings-help" role="status"></p><div class="speech-preview-actions"><button type="button" class="secondary" id="previewSpeech">Preview voice</button><button type="button" class="text-button" id="stopSpeechPreview" disabled>Stop preview</button></div><p id="speechPreviewStatus" role="status" aria-live="polite"></p><p id="speechSaveStatus" role="status">Your read-aloud preferences save automatically in this browser.</p></section>`;
+  return `<section class="settings-panel speech-settings" aria-labelledby="speechSettingsTitle"><div class="settings-title"><div><h2 id="speechSettingsTitle">Read aloud</h2><p>Let Chrome read flashcard terms, definitions, and quiz questions aloud as you study.</p></div></div><label class="speech-toggle"><input type="checkbox" id="speechEnabled" ${speechPreferences.enabled ? 'checked' : ''} ${speechSupported ? '' : 'disabled'}><span>Read flashcard terms, definitions, and quiz questions aloud</span></label><p class="speech-settings-help">Definitions are read when you flip a flashcard. Quiz answer choices stay silent. You can replay either side or stop reading at any time.</p><div class="speech-voice-fields"><label for="speechGender">Voice gender<select id="speechGender" ${speechSupported ? '' : 'disabled'}><option value="default">Browser default / all voices</option><option value="female">Female</option><option value="male">Male</option></select></label><label for="speechVoice">Voice<select id="speechVoice" aria-describedby="speechVoiceHelp"></select></label></div><p id="speechVoiceHelp" class="speech-settings-help" role="status"></p><div class="speech-preview-actions"><button type="button" class="secondary" id="previewSpeech">Preview voice</button><button type="button" class="text-button" id="stopSpeechPreview" disabled>Stop preview</button></div><p id="speechPreviewStatus" role="status" aria-live="polite"></p><p id="speechSaveStatus" role="status">Your read-aloud preferences save automatically in this browser.</p></section>`;
 }
 function refreshSpeechSettings() {
   if (!$('#speechVoice')) return;
@@ -127,12 +132,12 @@ function bindSpeechSettings() {
   $('#speechEnabled').addEventListener('change', e => saveSpeechPreferences({enabled: e.target.checked}));
   $('#speechGender').addEventListener('change', e => saveSpeechPreferences({gender: e.target.value, voice: ''}));
   $('#speechVoice').addEventListener('change', e => saveSpeechPreferences({voice: e.target.value}));
-  $('#previewSpeech').onclick = () => speakReadAloud('This is the voice that will read your flashcard terms and quiz questions.', 'preview');
+  $('#previewSpeech').onclick = () => speakReadAloud('This is the voice that will read your flashcard terms, definitions, and quiz questions.', 'preview');
   $('#stopSpeechPreview').onclick = stopReadAloud;
   refreshSpeechVoices();
 }
 document.addEventListener('click', event => {
-  if (event.target.closest('#readStudySpeech')) readStudyQuestion();
+  if (event.target.closest('#readStudySpeech')) readStudyText();
   if (event.target.closest('#stopStudySpeech')) stopReadAloud();
 });
 document.addEventListener('visibilitychange', () => {if (document.hidden) stopReadAloud();});

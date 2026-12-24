@@ -34,7 +34,7 @@ restored.forEach((s, i) => {
   assert.deepEqual(s.cards, modules[i].cards);
 });
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
-assert.ok(html.indexOf('src="naspa-cpe.js"') < html.indexOf('src="app.js"'));
+assert.ok(html.indexOf('src="naspa-cpe.js"') < html.indexOf('src="app.js'));
 assert.match(app, /await addSpanishPhraseSet\(\);await addNaspaCpeSets\(\);renderOverclock\(\)/);
 assert.match(app, /document.addEventListener\('DOMContentLoaded', init, \{once: true\}\)/);
 
