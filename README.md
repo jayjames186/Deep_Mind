@@ -38,7 +38,7 @@ Gracias,Thank you
 
 ## Publish on GitHub Pages
 
-1. Create a GitHub repository and upload `index.html`, `style.css`, `deep-mind.css`, `groups.css`, `neural-field.svg`, `app.js`, `naspa-cpe.js`, `math.js`, `algebra2.js`, `max.js`, `calculator.js`, and `.nojekyll` to its root (or push this folder using Git).
+1. Create a GitHub repository and upload `index.html`, `style.css`, `deep-mind.css`, `groups.css`, `speech.css`, `neural-field.svg`, `app.js`, `naspa-cpe.js`, `math.js`, `algebra2.js`, `max.js`, `calculator.js`, `speech.js`, and `.nojekyll` to its root (or push this folder using Git).
 2. In repository **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/ (root)`, and Save.
 3. Open the website URL GitHub shows once deployment completes.
 
@@ -49,6 +49,16 @@ Relative asset paths support both repository Pages sites and custom domains. You
 Run `node --check app.js` and `node test.cjs` for JavaScript syntax and import validation checks.
 
 Run `node groups-test.cjs` for group backup compatibility, filtering, validation, empty groups, atomic saves, and storage failure checks. The workspace's `../groups-browser-check.cjs` exercises group management at desktop and phone widths with an isolated Chrome profile and the supplied One-More-Push CSV, including all 217 cards and 20 diagrams.
+
+## Read aloud
+
+Open **Settings → Read aloud** to turn automatic reading on or off. It starts off by default. When enabled, Chrome reads each flashcard's term and each quiz question. Definitions, answer choices, and image-only cards stay silent. **Read term** or **Read question** replays the text, and **Stop reading** cancels it. Flipping to an answer, answering a quiz question, leaving study mode, or hiding the tab stops the current reading.
+
+Choose **Female**, **Male**, or **Browser default / all voices** under **Voice gender**, then optionally select a specific voice. **Preview voice** plays a sample even when automatic reading is off. Preferences save in this browser and are separate from study-set CSV backups.
+
+The voices come from Chrome and the device; this feature uses the browser's Web Speech API and needs no site API key. Gender choices use explicit gender labels and the known Windows voices David/Mark (male) and Zira (female). Voices without a known gender remain available under Browser default / all voices. If no voice matches the chosen gender, the page explains this and stays silent until another choice is made. Chrome does not provide a standard voice gender field. See the [SpeechSynthesisVoice properties](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice) and [Windows voice names](https://support.microsoft.com/en-us/accessibility/windows/narrator/appendix-a-supported-languages-and-voices).
+
+The voice list identifies on-device and online voices. An online voice may send the text to its speech provider. Read aloud handles voices that load after the page, missing saved voices, unavailable speech support, and failed browser storage. Include `speech.js` and `speech.css` when publishing. Run `node speech-test.cjs` for voice selection, saved settings, question-only reading, cancellation, and fallback checks. The workspace's `../speech-browser-check.cjs` verifies the UI at phone, tablet, and desktop widths with mocked speech, so it generates no audio.
 
 ## NASPA Certified Peer Educator (CPE) Training
 
