@@ -8,12 +8,20 @@ Open `index.html` in your browser, or serve this folder with any static web serv
 
 Your sets and images are saved in IndexedDB in the current browser. Data does not sync between devices or between local and hosted versions. Export a backup before switching browsers, clearing site data, or moving to GitHub Pages. Private browsing may discard data when closed. The site needs no backend. Optional Google Fonts fall back to system fonts when offline.
 
+## Study-set groups
+
+In **My library**, choose **New group** to create a named group, such as One More Push or NASPA. Open **All sets**, select individual sets or **Select visible sets**, choose a destination in **Move to**, and click **Move selected**. Search narrows the sets selected by Select visible sets. Each set can belong to one group; choose **Ungrouped** to remove its assignment. The set editor also includes a Group selector, and new sets default to the group you are viewing.
+
+Use the group buttons to filter the library. **Rename group** updates all its member sets. **Remove group** moves its sets to Ungrouped without deleting cards. Groups, including empty ones, stay saved in this browser across reloads. Existing libraries begin in Ungrouped; no study content is changed automatically.
+
+CSV backups include group assignments in the optional `set_group` column. Existing CSV, TSV, and JSON backups still import; backups without groups import into Ungrouped. Imports restore populated groups and reuse matching group names. Empty groups have no card rows and are not included in CSV exports. The header's Export CSV continues to export the entire library, even when a group or search filter is active.
+
 ## Import and export
 
 - **Export CSV** in the library downloads all sets into one CSV file. Within a set, it exports only that set.
 - CSV exports preserve set titles, descriptions, card text, and images. Images are stored as base64 data inside image columns so importing the file restores them.
 - **Import CSV** accepts a Deep Mind CSV export or a simple two-column CSV with term and definition. An optional header can be `term,definition`, `front,back`, or `question,answer`. Quoted fields support commas, double quotes, and line breaks.
-- Full export columns: `set_id,set_title,set_description,term,definition,term_image,definition_image`. Each row represents one card. Sets are grouped by set_id, so sets with identical titles remain separate.
+- Full export columns: `set_id,set_title,set_description,term,definition,term_image,definition_image,set_group`. Each row represents one card. Sets are grouped by set_id, so sets with identical titles remain separate. The original seven-column format is still accepted.
 - Imports add new sets; importing a file twice creates duplicates. Existing sets are never overwritten.
 - Legacy JSON backups and two-column TSV files can still be imported.
 - Images may make CSV files large. Preserve the original exported file for reimport; spreadsheet editors can truncate long image cells. Import files are limited to 100 MB.
@@ -28,7 +36,7 @@ Gracias,Thank you
 
 ## Publish on GitHub Pages
 
-1. Create a GitHub repository and upload `index.html`, `style.css`, `deep-mind.css`, `neural-field.svg`, `app.js`, `naspa-cpe.js`, `math.js`, `algebra2.js`, `max.js`, `calculator.js`, and `.nojekyll` to its root (or push this folder using Git).
+1. Create a GitHub repository and upload `index.html`, `style.css`, `deep-mind.css`, `groups.css`, `neural-field.svg`, `app.js`, `naspa-cpe.js`, `math.js`, `algebra2.js`, `max.js`, `calculator.js`, and `.nojekyll` to its root (or push this folder using Git).
 2. In repository **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/ (root)`, and Save.
 3. Open the website URL GitHub shows once deployment completes.
 
@@ -37,6 +45,8 @@ Relative asset paths support both repository Pages sites and custom domains. You
 ## Checks
 
 Run `node --check app.js` and `node test.cjs` for JavaScript syntax and import validation checks.
+
+Run `node groups-test.cjs` for group backup compatibility, filtering, validation, empty groups, atomic saves, and storage failure checks. The workspace's `../groups-browser-check.cjs` exercises group management at desktop and phone widths with an isolated Chrome profile and the supplied One-More-Push CSV, including all 217 cards and 20 diagrams.
 
 ## NASPA Certified Peer Educator (CPE) Training
 
