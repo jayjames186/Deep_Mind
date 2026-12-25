@@ -10,9 +10,22 @@ function safeImage(value){
   try{const url=new URL(text);return url.protocol==='https:'&&url.hostname&&!url.username&&!url.password?url.href:'';}catch{return '';}
 }
 const linkedImage = value => typeof value==='string' && /^https:\/\//i.test(value.trim()) && !!safeImage(value);
-const face = (c, side) => `<div>${esc(c[side])}</div>${safeImage(c[side+'Image']) ? `<img src="${esc(safeImage(c[side+'Image']))}" alt="${side === 'front' ? 'Question' : 'Answer'} image" referrerpolicy="no-referrer">` : ''}`;
+function displayCards(set) {
+  return typeof studioArtwork === 'undefined' ? set.cards : studioArtwork.cards(set);
+}
+function setArtwork(set) {
+  const number = typeof studioArtwork !== 'undefined' && studioArtwork.topic(set);
+  if (number) return `<img class="studio-cover" src="studio-art/${number}.webp" width="960" height="400" alt="" loading="lazy" decoding="async">`;
+  return `<span class="set-icon">${set.cards.some(c=>c.frontImage||c.backImage)?'▧':'▤'}</span>`;
+}
+function displayImage(card,side) {
+  const image = safeImage(card[side+'Image']);
+  if (image || side !== 'front' || !/^\d{2}-\d{2}$/.test(card.studioDiagram)) return image;
+  return 'studio-art/'+card.studioDiagram+'.webp';
+}
+const face = (c, side) => `<div>${esc(c[side])}</div>${displayImage(c,side) ? `<img src="${esc(displayImage(c,side))}" alt="${side === 'front' ? 'Question' : 'Answer'} image" referrerpolicy="no-referrer">` : ''}`;
 function studyAttachments(c,side){
-  const question=safeImage(c.frontImage),definition=side==='back'?safeImage(c.backImage):'';
+  const question=displayImage(c,'front'),definition=side==='back'?safeImage(c.backImage):'';
   return [...(question?[{side:'front',image:question,label:'Question image'}]:[]),...(definition&&definition!==question?[{side:'back',image:definition,label:'Definition image'}]:[])];
 }
 function studyFace(c,side){
@@ -25,7 +38,7 @@ function studyImageActions(c,side){
 function openStudyImage(side){
   const card=session?.cards[session.index];
   if(!card||!['front','back'].includes(side)||side==='back'&&(session.mode!=='flash'||!session.flipped))return;
-  const source=safeImage(card[side+'Image']);
+  const source=displayImage(card,side);
   if(!source)return;
   const label=side==='front'?'Question image':'Definition image';
   $('#studyImageTitle').textContent=label;
@@ -118,7 +131,7 @@ function renderGroupFilters(){
 }
 function groupMembers(name){return name?sets.filter(s=>setGroup(s)===name):[];}
 function groupStudyCards(name){
-  return groupMembers(name).flatMap(s=>s.cards.map(c=>({...c,sourceSetId:s.id,sourceSetTitle:s.title})));
+  return groupMembers(name).flatMap(s=>displayCards(s).map(c=>({...c,sourceSetId:s.id,sourceSetTitle:s.title})));
 }
 function renderGroupStudy(){
   $('#groupStudy').hidden=!activeGroup;
@@ -158,7 +171,7 @@ function renderLibrary(){
   renderGroupFilters();
   const target=$('#moveGroup').value;
   $('#moveGroup').innerHTML=groupOptions(groups.includes(target)?target:activeGroup||'');
-  $('#sets').innerHTML=filtered.map(s=>`<article class="set-item"><label class="set-picker"><input type="checkbox" data-pick-set="${esc(s.id)}" aria-label="Select ${esc(s.title)}"><span>Select</span></label><button class="set-card" data-set="${esc(s.id)}"><span class="set-icon">${s.cards.some(c=>c.frontImage||c.backImage)?'▧':'▤'}</span><h3>${esc(s.title)}</h3><p>${esc(s.description || 'A new opportunity to learn something.')}</p><span class="set-group-label">${esc(setGroup(s)||'Ungrouped')}</span><span class="set-meta"><span>${s.cards.length} cards</span><span>Study set ↗</span></span></button></article>`).join('')||`<div class="empty">${$('#search').value.trim()?'No sets match your search in this view.':activeGroup?'This group is empty. Choose Add study sets above to put your existing sets here.':activeGroup===''?'No ungrouped sets. You can create a new set or open a group.':sets.length?'Your sets are organized into groups. Open a group above to study or test it.':'No sets here yet. Create a set or import your cards to get started.'}</div>`;
+  $('#sets').innerHTML=filtered.map(s=>`<article class="set-item"><label class="set-picker"><input type="checkbox" data-pick-set="${esc(s.id)}" aria-label="Select ${esc(s.title)}"><span>Select</span></label><button class="set-card" data-set="${esc(s.id)}">${setArtwork(s)}<h3>${esc(s.title)}</h3><p>${esc(s.description || 'A new opportunity to learn something.')}</p><span class="set-group-label">${esc(setGroup(s)||'Ungrouped')}</span><span class="set-meta"><span>${s.cards.length} cards</span><span>Study set ↗</span></span></button></article>`).join('')||`<div class="empty">${$('#search').value.trim()?'No sets match your search in this view.':activeGroup?'This group is empty. Choose Add study sets above to put your existing sets here.':activeGroup===''?'No ungrouped sets. You can create a new set or open a group.':sets.length?'Your sets are organized into groups. Open a group above to study or test it.':'No sets here yet. Create a set or import your cards to get started.'}</div>`;
   renderSelection();
 }
 function availableGroupSets(){
@@ -310,7 +323,7 @@ $('#deleteSets').onclick=async () => {
     toast('Could not delete the selected study sets. Please try again.');
   }
 };
-function renderDetail(){const s=sets.find(s=>s.id===selected);if(!s)return renderLibrary();show('detail');$('#detail').innerHTML=`<button class="back-button" data-action="home">← Your library</button><div class="detail-heading"><div><p class="eyebrow">${s.cards.length} CARDS · ${esc(setGroup(s)||'Ungrouped')}</p><h1>${esc(s.title)}</h1><p>${esc(s.description)}</p></div><div class="actions"><button class="secondary" data-action="edit">Edit set</button><button class="secondary" data-action="export">Export CSV</button><button class="secondary danger" data-action="delete">Delete</button></div></div><div class="actions"><button class="primary" data-action="flash">Study flashcards →</button><button class="secondary" data-action="quiz">Take a quiz</button><label style="margin:0;font-weight:400"><input type="checkbox" id="shuffle"> Shuffle cards</label></div><div class="card-list">${s.cards.map(c=>`<div class="card-row"><div>${face(c,'front')}</div><div>${face(c,'back')}</div></div>`).join('')}</div>`;}
+function renderDetail(){const s=sets.find(s=>s.id===selected);if(!s)return renderLibrary();show('detail');$('#detail').innerHTML=`<button class="back-button" data-action="home">← Your library</button><div class="detail-heading"><div><p class="eyebrow">${s.cards.length} CARDS · ${esc(setGroup(s)||'Ungrouped')}</p><h1>${esc(s.title)}</h1><p>${esc(s.description)}</p></div><div class="actions"><button class="secondary" data-action="edit">Edit set</button><button class="secondary" data-action="export">Export CSV</button><button class="secondary danger" data-action="delete">Delete</button></div></div><div class="actions"><button class="primary" data-action="flash">Study flashcards →</button><button class="secondary" data-action="quiz">Take a quiz</button><label style="margin:0;font-weight:400"><input type="checkbox" id="shuffle"> Shuffle cards</label></div><div class="card-list">${displayCards(s).map(c=>`<div class="card-row"><div>${face(c,'front')}</div><div>${face(c,'back')}</div></div>`).join('')}</div>`;}
 function blank(){return {front:'',back:'',frontImage:'',backImage:''};}
 function openEditor(id){imageLinkDrafts=new WeakMap();editing=id||null;const s=sets.find(s=>s.id===id);draft=s?structuredClone(s.cards):[blank(),blank()];$('#setTitle').value=s?.title||'';$('#setDescription').value=s?.description||'';$('#setGroup').innerHTML=groupOptions(s?setGroup(s):activeGroup||'');$('#editorTitle').textContent=s?'Edit study set':'Create a study set';renderEditors();$('#editor').showModal();}
 function renderEditors(){$('#cardEditors').innerHTML=draft.map((c,i)=>`<div class="card-editor"><div class="card-top"><span>CARD ${i+1}</span><button type="button" class="text-button danger" data-remove="${i}" aria-label="Remove card ${i+1}">Remove</button></div><div class="card-sides">${['front','back'].map(side=>`<div><label>${side==='front'?'Term / question':'Definition / answer'}<textarea data-index="${i}" data-side="${side}" placeholder="${side==='front'?'What do you want to remember?':'Add the answer…'}">${esc(c[side])}</textarea></label>${safeImage(c[side+'Image'])?`<div class="editor-image-preview"><img src="${esc(safeImage(c[side+'Image']))}" alt="${side} preview" data-preview-image referrerpolicy="no-referrer"><p class="image-preview-status" role="status">${linkedImage(c[side+'Image'])?'Loading linked image preview…':''}</p></div><button class="remove-image" type="button" data-clear="${i}" data-side="${side}">Remove image</button>`:''}<label>${side==='front'?'Question image':'Definition image'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-image="${i}" data-side="${side}"><small class="image-field-help">${side==='front'?'Shown with this question in flashcards and tests.':'Shown when you flip to the definition.'}</small></label>${editorImageLink(c,side,i)}</div>`).join('')}</div></div>`).join('');}
@@ -335,7 +348,8 @@ function startStudy(mode){
   if(!s?.cards.length)return;
   if(mode==='quiz'&&s.cards.length<2)return toast('Add at least two cards to take a quiz.');
   const shuffle=$('#shuffle')?.checked||false;
-  session={scope:'set',setId:s.id,title:s.title,setCount:1,shuffle,mode,cards:shuffle?shuffled(s.cards):[...s.cards],index:0,flipped:false,score:0,answered:false};
+  const cards=displayCards(s);
+  session={scope:'set',setId:s.id,title:s.title,setCount:1,shuffle,mode,cards:shuffle?shuffled(cards):[...cards],index:0,flipped:false,score:0,answered:false};
   show('study');renderStudy();
 }
 function startGroupStudy(mode,name=activeGroup,shuffle=groupShuffle){

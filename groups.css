@@ -39,6 +39,8 @@
 .move-controls select{min-width:120px;max-width:240px;min-height:40px}
 .set-item{position:relative;min-width:0;display:flex;border-radius:12px}
 .set-item .set-card{width:100%;min-width:0;height:100%;padding-top:55px}
+.set-card .studio-cover{display:block;width:100%;height:auto;aspect-ratio:12/5;object-fit:cover;border-radius:8px;margin-bottom:16px}
+.set-card:has(.studio-cover)::after{display:none}
 .set-item.is-picked .set-card{border-color:#67cdee;box-shadow:0 0 0 1px #67cdee}
 .set-picker{position:absolute;top:14px;left:24px;z-index:1;display:flex;align-items:center;gap:8px;margin:0;padding:3px 0;color:#9db6cf;font-size:11px;cursor:pointer}
 .set-picker:has(input:focus-visible){outline:2px solid #67d9ff;outline-offset:4px;border-radius:3px}
