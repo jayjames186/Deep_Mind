@@ -20,7 +20,7 @@ function setArtwork(set) {
 }
 function displayImage(card,side) {
   const image = safeImage(card[side+'Image']);
-  if (image || side !== 'front' || !/^(?:\d{2}|drawing|modeling|blender|photoshop|max|principles|maya|harmony|krita|aftereffects)-\d{2}$/.test(card.studioDiagram)) return image;
+  if (image || side !== 'front' || !/^(?:\d{2}|drawing|modeling|blender|photoshop|max|principles|maya|harmony|krita|aftereffects|painter)-\d{2}$/.test(card.studioDiagram)) return image;
   return 'studio-art/'+card.studioDiagram+'.webp';
 }
 const face = (c, side) => `<div>${esc(c[side])}</div>${displayImage(c,side) ? `<img src="${esc(displayImage(c,side))}" alt="${side === 'front' ? 'Question' : 'Answer'} image" referrerpolicy="no-referrer">` : ''}`;

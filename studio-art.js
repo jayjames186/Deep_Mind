@@ -266,21 +266,22 @@ const studioArtwork = (() => {
     "cd3ahz": ["aftereffects-14", "1gny4te"],
     "1ekdqzf": ["aftereffects-15", "94vout"]
   };
+  const painter = {
+    "j5xzey": ["painter-01", "bs75w3"],
+    "1fhx9p": ["painter-02", "1e4dhxi"],
+    "xpae5b": ["painter-03", "62j3on"],
+    "1ls2k06": ["painter-04", "1t0ye3"],
+    "nxocuu": ["painter-05", "1ankvwj"],
+    "dnvhli": ["painter-06", "s1hte5"],
+    "1sww0qi": ["painter-07", "6js6os"],
+    "vtjxai": ["painter-08", "ahe5b9"],
+    "nfb5k4": ["painter-09", "1j4jgrd"],
+    "1dwsrkc": ["painter-10", "14zjw6w"]
+  };
   const illustrations = {
     '01': drawings, '02': modeling, '03': blender, '04': photoshop,
     '05': maxArt, '06': principles, '07': maya, '08': harmony, '09': krita,
-    '10': afterEffects
-  };
-  const diagrams = {
-    "1fhx9p": "11-02",
-    "xpae5b": "11-03",
-    "1ls2k06": "11-04",
-    "nxocuu": "11-05",
-    "dnvhli": "11-06",
-    "1sww0qi": "11-07",
-    "vtjxai": "11-08",
-    "nfb5k4": "11-09",
-    "1dwsrkc": "11-10"
+    '10': afterEffects, '11': painter
   };
   function topic(set) {
     return set.group === 'Animation Studio' && titles.has(set.title) ? set.title.slice(0,2) : '';
@@ -291,23 +292,16 @@ const studioArtwork = (() => {
     return (hash >>> 0).toString(36);
   }
   function cards(set) {
-    const number = topic(set);
-    if (!number) return set.cards;
-    const collection = illustrations[number];
+    const collection = illustrations[topic(set)];
+    if (!collection) return set.cards;
     return set.cards.map(card => {
       if (!card.front) return card;
-      const key = fingerprint(card.front.trim());
-      if (collection) {
-        const entry = collection[key];
-        if (!entry) return card;
-        const [id, legacy] = entry;
-        const image = card.frontImage;
-        if (image && (!image.startsWith('data:image/webp;base64,') || fingerprint(image) !== legacy)) return card;
-        return {...card, frontImage:'', studioDiagram:id};
-      }
-      if (card.frontImage) return card;
-      const id = diagrams[key];
-      return id?.startsWith(number + '-') ? {...card, studioDiagram:id} : card;
+      const entry = collection[fingerprint(card.front.trim())];
+      if (!entry) return card;
+      const [id, legacy] = entry;
+      const image = card.frontImage;
+      if (image && (!image.startsWith('data:image/webp;base64,') || fingerprint(image) !== legacy)) return card;
+      return {...card, frontImage:'', studioDiagram:id};
     });
   }
   return {topic, cards};
