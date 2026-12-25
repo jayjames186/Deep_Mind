@@ -176,22 +176,30 @@ const studioArtwork = (() => {
     "1jtgz3": ["max-29", "34cnr7"],
     "17lzxor": ["max-30", "7g24ta"]
   };
-  const illustrations = {'01': drawings, '02': modeling, '03': blender, '04': photoshop, '05': maxArt};
+  const principles = {
+    "15foali": ["principles-01", "p1sj3f"],
+    "a2sa0x": ["principles-02", "dbo1i8"],
+    "ydfcr": ["principles-03", "1rp20ul"],
+    "7gqom8": ["principles-04", "1ab2a08"],
+    "so9nv5": ["principles-05", "8wiclv"],
+    "z5niqc": ["principles-06", "1i29h9a"],
+    "6kvcgi": ["principles-07", "13879pc"],
+    "qkpp7q": ["principles-08", "1qn0rif"],
+    "hocgud": ["principles-09", "115471g"],
+    "3vgj7r": ["principles-10", "1r0lwke"],
+    "16v7dqe": ["principles-11", "ij781d"],
+    "1t8nunl": ["principles-12", "lonhby"],
+    "ygq4sg": ["principles-13", "tx4aqy"],
+    "ee5iml": ["principles-14", "fl3v75"],
+    "1e00pmb": ["principles-15", "1ui9buu"],
+    "1c8n09r": ["principles-16", "r5kloo"],
+    "xz9ma3": ["principles-17", "1xv6hjk"],
+    "se4ed1": ["principles-18", "gjcxk0"],
+    "1l9yckz": ["principles-19", "sqri3l"],
+    "kghmpd": ["principles-20", "a55b4j"]
+  };
+  const illustrations = {'01': drawings, '02': modeling, '03': blender, '04': photoshop, '05': maxArt, '06': principles};
   const diagrams = {
-    "15foali": "06-01",
-    "7gqom8": "06-04",
-    "z5niqc": "06-06",
-    "6kvcgi": "06-07",
-    "qkpp7q": "06-08",
-    "hocgud": "06-09",
-    "1t8nunl": "06-12",
-    "ygq4sg": "06-13",
-    "ee5iml": "06-14",
-    "1e00pmb": "06-15",
-    "1c8n09r": "06-16",
-    "xz9ma3": "06-17",
-    "1l9yckz": "06-19",
-    "kghmpd": "06-20",
     "i3od90": "07-01",
     "1warjkn": "07-02",
     "1xkpr8r": "07-03",

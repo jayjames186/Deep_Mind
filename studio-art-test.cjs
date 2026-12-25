@@ -24,10 +24,11 @@ assert.equal(art.cards({...set,group:'Other'}),set.cards);
 assert.equal(art.cards({...set,title:'03 Blender'})[1].studioDiagram,undefined);
 const manifest = fs.readFileSync(__dirname+'/studio-art.js','utf8');
 const ids = [...manifest.matchAll(/"([0-9]{2}-[0-9]{2})"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,76);
-for(const prefix of ['drawing','modeling','blender','photoshop','max']){
+assert.equal(new Set(ids).size,62);
+const counts = {drawing:30, modeling:30, blender:30, photoshop:30, max:30, principles:20};
+for(const [prefix,length] of Object.entries(counts)){
   const illustrations = [...manifest.matchAll(new RegExp('"('+prefix+'-[0-9]{2})"','g'))].map(m=>m[1]);
-  assert.deepEqual(illustrations,Array.from({length:30},(_,i)=>prefix+'-'+String(i+1).padStart(2,'0')));
+  assert.deepEqual(illustrations,Array.from({length},(_,i)=>prefix+'-'+String(i+1).padStart(2,'0')));
   ids.push(...illustrations);
 }
 const boot = {front:'How can you turn a cube into a simple boot with few faces?'};
@@ -66,6 +67,15 @@ assert.equal(maxCards[1].studioDiagram,'max-03');
 assert.equal(maxCards[2],maxSet.cards[2]);
 assert.equal(maxCards[3],sky);
 assert.equal(art.cards({...maxSet,title:photoshopSet.title})[0],frame);
+const timing = {front:'At 24 frames per second, how long is an action that lasts 18 frames?'};
+const oldTiming = 'data:image/webp;base64,'+fs.readFileSync(__dirname+'/studio-art/06-01.webp').toString('base64');
+const principlesSet = {...set,title:'06 Animation principles',cards:[timing,{...timing,frontImage:oldTiming},{...timing,frontImage:custom.frontImage},frame]};
+const principlesCards = art.cards(principlesSet);
+assert.equal(principlesCards[0].studioDiagram,'principles-01');
+assert.equal(principlesCards[1].studioDiagram,'principles-01');
+assert.equal(principlesCards[2],principlesSet.cards[2]);
+assert.equal(principlesCards[3],frame);
+assert.equal(art.cards({...principlesSet,title:maxSet.title})[0],timing);
 for(let i=1;i<=11;i++) ids.push(String(i).padStart(2,'0'));
 for(const id of ids)assert.equal(fs.readFileSync(__dirname+'/studio-art/'+id+'.webp').toString('ascii',8,12),'WEBP');
 console.log('Animation Studio artwork passed');
