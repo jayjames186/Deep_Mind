@@ -1,10 +1,5 @@
 /* Attachments stay connected to the question in every study mode. */
 #study .flash-face{width:100%;min-width:0}
-/* On sentence cards, separate the reusable pattern from the two examples. */
-.card-row>div:has(>img[src^="sentence-art/"])>div::first-line,
-.flash-face:has(img[src^="sentence-art/"]) .study-face-text::first-line{
-  font-weight:700;color:#69d7ff;line-height:1.8
-}
 .flash-face:has(img[src^="sentence-art/"]) .study-face-text{line-height:1.4}
 #study .flash-face .study-attachment img[src^="sentence-art/"]{max-height:min(36vh,340px)}
 .study-attachment{display:block;width:100%;margin-top:22px;white-space:normal}
