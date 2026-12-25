@@ -121,10 +121,14 @@ function studySpeechLanguage() {
   const card = session.cards[session.index];
   const id = card?.sourceSetId || session.setId;
   const title = card?.sourceSetTitle || session.title;
+  const flipped = session.mode === 'flash' && session.flipped;
+  if (typeof careerHubSet !== 'undefined' && (id === careerHubSet.id || title === careerHubSet.title)) {
+    return flipped ? 'es' : 'en';
+  }
   const spanish = title === 'A little everyday Spanish' ||
     (typeof spanishPhraseSet !== 'undefined' && (id === spanishPhraseSet.id || title === spanishPhraseSet.title));
   if (!spanish) return '';
-  return session.mode === 'flash' && session.flipped ? 'en' : 'es';
+  return flipped ? 'en' : 'es';
 }
 function studySpeechText() {
   const side = session.mode === 'flash' && session.flipped ? 'back' : 'front';
@@ -153,7 +157,7 @@ function refreshSpeechVoices() {
   }
 }
 function speechSettingsMarkup() {
-  return `<section class="settings-panel speech-settings" aria-labelledby="speechSettingsTitle"><div class="settings-title"><div><h2 id="speechSettingsTitle">Read aloud</h2><p>Let Chrome read flashcard terms, definitions, and quiz questions aloud as you study.</p></div></div><label class="speech-toggle"><input type="checkbox" id="speechEnabled" ${speechPreferences.enabled ? 'checked' : ''} ${speechSupported ? '' : 'disabled'}><span>Read flashcard terms, definitions, and quiz questions aloud</span></label><p class="speech-settings-help">The Spanish practice sets switch from Spanish on the front to English on the back. Quiz answer choices stay silent. You can replay either side or stop reading at any time.</p><div class="speech-voice-fields"><label for="speechGender">Voice gender<select id="speechGender" ${speechSupported ? '' : 'disabled'}><option value="default">Browser default / all voices</option><option value="female">Female</option><option value="male">Male</option></select></label><label for="speechVoice">Voice<select id="speechVoice" aria-describedby="speechVoiceHelp"></select></label></div><p id="speechVoiceHelp" class="speech-settings-help" role="status"></p><div class="speech-preview-actions"><button type="button" class="secondary" id="previewSpeech">Preview voice</button><button type="button" class="text-button" id="stopSpeechPreview" disabled>Stop preview</button></div><p id="speechPreviewStatus" role="status" aria-live="polite"></p><p id="speechSaveStatus" role="status">Your read-aloud preferences save automatically in this browser.</p></section>`;
+  return `<section class="settings-panel speech-settings" aria-labelledby="speechSettingsTitle"><div class="settings-title"><div><h2 id="speechSettingsTitle">Read aloud</h2><p>Let Chrome read flashcard terms, definitions, and quiz questions aloud as you study.</p></div></div><label class="speech-toggle"><input type="checkbox" id="speechEnabled" ${speechPreferences.enabled ? 'checked' : ''} ${speechSupported ? '' : 'disabled'}><span>Read flashcard terms, definitions, and quiz questions aloud</span></label><p class="speech-settings-help">CareerHub reads the English prompt first and the Spanish response on the back. Everyday Conversations starts in Spanish. Quiz answer choices stay silent. You can replay either side or stop reading at any time.</p><div class="speech-voice-fields"><label for="speechGender">Voice gender<select id="speechGender" ${speechSupported ? '' : 'disabled'}><option value="default">Browser default / all voices</option><option value="female">Female</option><option value="male">Male</option></select></label><label for="speechVoice">Voice<select id="speechVoice" aria-describedby="speechVoiceHelp"></select></label></div><p id="speechVoiceHelp" class="speech-settings-help" role="status"></p><div class="speech-preview-actions"><button type="button" class="secondary" id="previewSpeech">Preview voice</button><button type="button" class="text-button" id="stopSpeechPreview" disabled>Stop preview</button></div><p id="speechPreviewStatus" role="status" aria-live="polite"></p><p id="speechSaveStatus" role="status">Your read-aloud preferences save automatically in this browser.</p></section>`;
 }
 function refreshSpeechSettings() {
   if (!$('#speechVoice')) return;
