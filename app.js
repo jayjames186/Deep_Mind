@@ -582,6 +582,29 @@ async function addSpanishPhraseSet(){
   marker.onsuccess=()=>{if(!marker.result){const saved=store.get('sets');saved.onsuccess=()=>{const current=saved.result||[];next=current.some(s=>s.id===spanishPhraseSet.id)?current:[...current,{...spanishPhraseSet,updatedAt:Date.now()}];store.put(next,'sets');store.put(true,'seed:spanish-phrases-v1');};}};
   await done;sets=next;
 }
-async function init(){try{const req=indexedDB.open('brian-study',1);req.onupgradeneeded=()=>req.result.createObjectStore('library');db=await request(req);const stored=await request(db.transaction('library').objectStore('library').get('sets'));const savedGroups=await request(db.transaction('library').objectStore('library').get('groups'));groups=libraryGroups(stored||[],Array.isArray(savedGroups)?savedGroups:[]);if(stored){sets=stored;}else{const samples=[{title:'The art of learning',description:'Build better habits, one idea at a time.',cards:[['Active recall','Practice retrieving an answer from memory before looking at it.'],['Spaced repetition','Review material over increasing intervals of time.'],['Interleaving','Mix related topics during practice to learn when to apply each idea.'],['Elaboration','Explain an idea in your own words and connect it to what you already know.']]},{title:'A little everyday Spanish',description:'A few words to open up a whole new world.',cards:[['Hola','Hello'],['Gracias','Thank you'],['Por favor','Please'],['Hasta luego','See you later'],['Buenos días','Good morning']]},{title:'Our natural world',description:'A starting point for your next discovery.',cards:[['Photosynthesis','The process by which plants use light energy to make sugars from carbon dioxide and water.'],['Ecosystem','A community of organisms and the physical environment they interact with.'],['Biodiversity','The variety of life in a particular habitat or across Earth.']]}].map(s=>({...s,id:uid(),updatedAt:Date.now(),cards:s.cards.map(([front,back])=>({front,back,frontImage:'',backImage:''}))}));await persist(samples);}await addSpanishPhraseSet();await addNaspaCpeSets();renderOverclock();}catch{$('#sets').innerHTML='<div class="empty">Browser storage is unavailable. Please enable site storage and reload to use your study library.</div>';for(const id of ['newSet','newGroup','importBtn','exportBtn','quickStudy'])$('#'+id).disabled=true;}}
+// Only the explicit illustration link modifies a library. A regular reload
+// must respect pictures the user has removed or replaced in the editor.
+async function openAnimationImages(){
+  try {
+    if (!groupMembers('Animation').length) {
+      renderLibrary();
+      return toast('Open this link in the browser profile that holds your Animation group.');
+    }
+    const {illustrate} = await import('./animation-images.js?v=1');
+    const {items, count} = await illustrate(db, sets);
+    sets = items;
+    activeGroup = 'Animation';
+    pickedSets.clear();
+    $('#search').value = '';
+    renderLibrary();
+    const url = new URL(location.href);
+    url.searchParams.delete('illustrate');
+    history.replaceState(null, '', url);
+    toast(count ? `Linked diagrams to ${count} Animation cards.` : 'No matching Animation questions need images.');
+  } catch {
+    toast('Could not link Animation images. Reload to try again.');
+  }
+}
+async function init(){try{const req=indexedDB.open('brian-study',1);req.onupgradeneeded=()=>req.result.createObjectStore('library');db=await request(req);const stored=await request(db.transaction('library').objectStore('library').get('sets'));const savedGroups=await request(db.transaction('library').objectStore('library').get('groups'));groups=libraryGroups(stored||[],Array.isArray(savedGroups)?savedGroups:[]);if(stored){sets=stored;}else{const samples=[{title:'The art of learning',description:'Build better habits, one idea at a time.',cards:[['Active recall','Practice retrieving an answer from memory before looking at it.'],['Spaced repetition','Review material over increasing intervals of time.'],['Interleaving','Mix related topics during practice to learn when to apply each idea.'],['Elaboration','Explain an idea in your own words and connect it to what you already know.']]},{title:'A little everyday Spanish',description:'A few words to open up a whole new world.',cards:[['Hola','Hello'],['Gracias','Thank you'],['Por favor','Please'],['Hasta luego','See you later'],['Buenos días','Good morning']]},{title:'Our natural world',description:'A starting point for your next discovery.',cards:[['Photosynthesis','The process by which plants use light energy to make sugars from carbon dioxide and water.'],['Ecosystem','A community of organisms and the physical environment they interact with.'],['Biodiversity','The variety of life in a particular habitat or across Earth.']]}].map(s=>({...s,id:uid(),updatedAt:Date.now(),cards:s.cards.map(([front,back])=>({front,back,frontImage:'',backImage:''}))}));await persist(samples);}await addSpanishPhraseSet();await addNaspaCpeSets();renderOverclock();if(new URLSearchParams(location.search).get('illustrate')==='animation')await openAnimationImages();}catch{$('#sets').innerHTML='<div class="empty">Browser storage is unavailable. Please enable site storage and reload to use your study library.</div>';for(const id of ['newSet','newGroup','importBtn','exportBtn','quickStudy'])$('#'+id).disabled=true;}}
 // Initialize after all section scripts are ready, including on fast cached reloads.
 document.addEventListener('DOMContentLoaded', init, {once: true});
