@@ -118,6 +118,9 @@ function speakReadAloud(text, target = 'study', language = '') {
   }
 }
 function setFrontLanguage(id,title) {
+  if (typeof sentenceBuildingSet !== 'undefined' && (id === sentenceBuildingSet.id || title === sentenceBuildingSet.title)) {
+    return 'en';
+  }
   if (typeof careerHubSet !== 'undefined' && (id === careerHubSet.id || title === careerHubSet.title)) {
     return 'en';
   }
