@@ -15,6 +15,19 @@ const linkedImage = value => typeof value==='string' && /^https:\/\//i.test(valu
 function displayCards(set) {
   return typeof studioArtwork === 'undefined' ? set.cards : studioArtwork.cards(set);
 }
+// Only the study view changes direction. The editor and exports keep the original sides.
+function studyCardsForSet(set) {
+  const cards = displayCards(set);
+  if (set.readFirst !== 'back') return cards;
+  return cards.map(c => ({...c, reversed:true, front:c.back, back:c.front,
+    frontImage:c.backImage, backImage:c.frontImage}));
+}
+function definitionSide(card, side) {
+  return (side === 'back') !== !!card.reversed;
+}
+function studyImageLabel(card,side) {
+  return definitionSide(card,side) ? 'Definition image' : 'Question image';
+}
 function setArtwork(set) {
   const number = typeof studioArtwork !== 'undefined' && studioArtwork.topic(set);
   if (number) return `<img class="studio-cover" src="studio-art/${number}.webp" width="960" height="400" alt="" loading="lazy" decoding="async">`;
@@ -22,29 +35,33 @@ function setArtwork(set) {
 }
 function displayImage(card,side) {
   const image = safeImage(card[side+'Image']);
-  if (image || side !== 'front' || !/^(?:\d{2}|drawing|modeling|blender|photoshop|max|principles|maya|harmony|krita|aftereffects|painter)-\d{2}$/.test(card.studioDiagram)) return image;
+  if (image || definitionSide(card,side) || !/^(?:\d{2}|drawing|modeling|blender|photoshop|max|principles|maya|harmony|krita|aftereffects|painter)-\d{2}$/.test(card.studioDiagram)) return image;
   return 'studio-art/'+card.studioDiagram+'.webp';
 }
-const face = (c, side) => `<div>${esc(c[side])}</div>${displayImage(c,side) ? `<img src="${esc(displayImage(c,side))}" alt="${side === 'front' ? 'Question' : 'Answer'} image" referrerpolicy="no-referrer">` : ''}`;
+const face = (c, side) => `<div>${esc(c[side])}</div>${displayImage(c,side) ? `<img src="${esc(displayImage(c,side))}" alt="${definitionSide(c,side) ? 'Answer' : 'Question'} image" referrerpolicy="no-referrer">` : ''}`;
 function studyAttachments(c,side){
-  const question=displayImage(c,'front'),definition=side==='back'?safeImage(c.backImage):'';
-  return [...(question?[{side:'front',image:question,label:'Question image'}]:[]),...(definition&&definition!==question?[{side:'back',image:definition,label:'Definition image'}]:[])];
+  const images=[];
+  for(const key of side==='back'?['front','back']:['front']){
+    const image=displayImage(c,key);
+    if(image && image!==images[0]?.image)images.push({side:key,image,label:studyImageLabel(c,key)});
+  }
+  return images;
 }
 function studyFace(c,side){
   return `<div class="study-face-text">${esc(c[side])}</div>`+studyAttachments(c,side).map(item=>`<div class="study-attachment"><img src="${esc(item.image)}" alt="${item.label}" decoding="async" referrerpolicy="no-referrer"><span class="study-image-caption">${item.label}</span></div>`).join('');
 }
 function studyImageActions(c,side){
   const images=studyAttachments(c,side);
-  return images.length?`<div class="study-image-actions">${images.map(item=>`<button type="button" class="secondary" data-study-image="${item.side}">View ${item.side==='front'?'question':'definition'} image</button>`).join('')}</div>`:'';
+  return images.length?`<div class="study-image-actions">${images.map(item=>`<button type="button" class="secondary" data-study-image="${item.side}">View ${item.label.toLowerCase()}</button>`).join('')}</div>`:'';
 }
 function openStudyImage(side){
   const card=session?.cards[session.index];
   if(!card||!['front','back'].includes(side)||side==='back'&&(session.mode!=='flash'||!session.flipped))return;
   const source=displayImage(card,side);
   if(!source)return;
-  const label=side==='front'?'Question image':'Definition image';
+  const label=studyImageLabel(card,side);
   $('#studyImageTitle').textContent=label;
-  $('#studyImageContext').textContent=card.front||'Image question';
+  $('#studyImageContext').textContent=card[side]||card.front||label;
   $('#studyImageError').textContent='';
   $('#fullStudyImage').src=source;$('#fullStudyImage').alt=label;
   $('#studyImageZoom').value='100';$('#studyImageCanvas').style.width='100%';
@@ -133,7 +150,7 @@ function renderGroupFilters(){
 }
 function groupMembers(name){return name?sets.filter(s=>setGroup(s)===name):[];}
 function groupStudyCards(name){
-  return groupMembers(name).flatMap(s=>displayCards(s).map(c=>({...c,sourceSetId:s.id,sourceSetTitle:s.title})));
+  return groupMembers(name).flatMap(s=>studyCardsForSet(s).map(c=>({...c,sourceSetId:s.id,sourceSetTitle:s.title})));
 }
 function renderGroupStudy(){
   $('#groupStudy').hidden=!activeGroup;
@@ -173,7 +190,7 @@ function renderLibrary(){
   renderGroupFilters();
   const target=$('#moveGroup').value;
   $('#moveGroup').innerHTML=groupOptions(groups.includes(target)?target:activeGroup||'');
-  $('#sets').innerHTML=filtered.map(s=>`<article class="set-item"><label class="set-picker"><input type="checkbox" data-pick-set="${esc(s.id)}" aria-label="Select ${esc(s.title)}"><span>Select</span></label><button class="set-card" data-set="${esc(s.id)}">${setArtwork(s)}<h3>${esc(s.title)}</h3><p>${esc(s.description || 'A new opportunity to learn something.')}</p><span class="set-group-label">${esc(setGroup(s)||'Ungrouped')}</span><span class="set-meta"><span>${s.cards.length} cards</span><span>Study set ↗</span></span></button></article>`).join('')||`<div class="empty">${$('#search').value.trim()?'No sets match your search in this view.':activeGroup?'This group is empty. Choose Add study sets above to put your existing sets here.':activeGroup===''?'No ungrouped sets. You can create a new set or open a group.':sets.length?'Your sets are organized into groups. Open a group above to study or test it.':'No sets here yet. Create a set or import your cards to get started.'}</div>`;
+  $('#sets').innerHTML=filtered.map(s=>`<article class="set-item"><label class="set-picker"><input type="checkbox" data-pick-set="${esc(s.id)}" aria-label="Select ${esc(s.title)}"><span>Select</span></label><button class="set-card" data-set="${esc(s.id)}">${setArtwork(s)}<h3>${esc(s.title)}</h3><p>${esc(studyDescription(s) || 'A new opportunity to learn something.')}</p><span class="set-group-label">${esc(setGroup(s)||'Ungrouped')}</span><span class="set-meta"><span>${s.cards.length} cards</span><span>Study set ↗</span></span></button></article>`).join('')||`<div class="empty">${$('#search').value.trim()?'No sets match your search in this view.':activeGroup?'This group is empty. Choose Add study sets above to put your existing sets here.':activeGroup===''?'No ungrouped sets. You can create a new set or open a group.':sets.length?'Your sets are organized into groups. Open a group above to study or test it.':'No sets here yet. Create a set or import your cards to get started.'}</div>`;
   renderSelection();
 }
 function availableGroupSets(){
@@ -325,24 +342,63 @@ $('#deleteSets').onclick=async () => {
     toast('Could not delete the selected study sets. Please try again.');
   }
 };
-function renderDetail(){const s=sets.find(s=>s.id===selected);if(!s)return renderLibrary();show('detail');$('#detail').innerHTML=`<button class="back-button" data-action="home">← Your library</button><div class="detail-heading"><div><p class="eyebrow">${s.cards.length} CARDS · ${esc(setGroup(s)||'Ungrouped')}</p><h1>${esc(s.title)}</h1><p>${esc(s.description)}</p></div><div class="actions"><button class="secondary" data-action="edit">Edit set</button><button class="secondary" data-action="export">Export CSV</button><button class="secondary danger" data-action="delete">Delete</button></div></div><div class="actions"><button class="primary" data-action="flash">Study flashcards →</button><button class="secondary" data-action="quiz">Take a quiz</button><label style="margin:0;font-weight:400"><input type="checkbox" id="shuffle"> Shuffle cards</label></div><div class="card-list">${displayCards(s).map(c=>`<div class="card-row"><div>${face(c,'front')}</div><div>${face(c,'back')}</div></div>`).join('')}</div>`;}
+function readFirstOptions(set) {
+  const lang=typeof setFrontLanguage==='function' && setFrontLanguage(set?.id,set?.title);
+  const labels=lang==='en'?['English · Question','Spanish · Answer']:
+    lang==='es'?['Spanish · Question','English · Answer']:['Term / question','Definition / answer'];
+  const first=set?.readFirst==='back'?'back':'front';
+  return ['front','back'].map((side,i)=>`<option value="${side}" ${side===first?'selected':''}>${labels[i]}</option>`).join('');
+}
+function studyDescription(set) {
+  if(set.readFirst!=='back')return set.description;
+  if(typeof careerHubSet!=='undefined' && set.description===careerHubSet.description)
+    return set.description.replace('Say each phrase in Spanish before you flip the card.', 'Say what each Spanish phrase means in English before you flip the card.');
+  if(set.description===spanishPhraseSet.description)
+    return '36 common phrases for greetings, polite conversation, getting help, dining, and travel. Read the English prompt and usage notes, then say the phrase in Spanish.';
+  return set.description;
+}
+async function changeReadFirst(event) {
+  const select=event.target;
+  const set=sets.find(s=>s.id===selected);
+  if(!set)return;
+  const previous=set.readFirst;
+  set.readFirst=select.value==='back'?'back':'front';
+  select.disabled=true;
+  try {
+    await persist(sets);
+  } catch {
+    set.readFirst=previous;
+    select.value=previous||'front';
+    return toast('Could not save the read order.');
+  } finally {select.disabled=false;}
+  if(!select.isConnected)return;
+  $('#detail .card-list').innerHTML=cardList(set);
+  $('#detail .detail-heading h1 + p').textContent=studyDescription(set);
+  toast('Read order saved.');
+}
+function cardList(s) {
+  return studyCardsForSet(s).map(c=>`<div class="card-row"><div>${face(c,'front')}</div><div>${face(c,'back')}</div></div>`).join('');
+}
+function renderDetail(){const s=sets.find(s=>s.id===selected);if(!s)return renderLibrary();show('detail');$('#detail').innerHTML=`<button class="back-button" data-action="home">← Your library</button><div class="detail-heading"><div><p class="eyebrow">${s.cards.length} CARDS · ${esc(setGroup(s)||'Ungrouped')}</p><h1>${esc(s.title)}</h1><p>${esc(studyDescription(s))}</p></div><div class="actions"><button class="secondary" data-action="edit">Edit set</button><button class="secondary" data-action="export">Export CSV</button><button class="secondary danger" data-action="delete">Delete</button></div></div><div class="actions"><button class="primary" data-action="flash">Study flashcards →</button><button class="secondary" data-action="quiz">Take a quiz</button><label class="read-first">Read first<select id="readFirst">${readFirstOptions(s)}</select></label><label class="shuffle-cards"><input type="checkbox" id="shuffle"> Shuffle cards</label></div><div class="card-list">${cardList(s)}</div>`;
+  $('#readFirst').onchange=changeReadFirst;
+}
 function blank(){return {front:'',back:'',frontImage:'',backImage:''};}
-function openEditor(id){imageLinkDrafts=new WeakMap();editing=id||null;const s=sets.find(s=>s.id===id);draft=s?structuredClone(s.cards):[blank(),blank()];$('#setTitle').value=s?.title||'';$('#setDescription').value=s?.description||'';$('#setGroup').innerHTML=groupOptions(s?setGroup(s):activeGroup||'');$('#editorTitle').textContent=s?'Edit study set':'Create a study set';renderEditors();$('#editor').showModal();}
-function renderEditors(){$('#cardEditors').innerHTML=draft.map((c,i)=>`<div class="card-editor"><div class="card-top"><span>CARD ${i+1}</span><button type="button" class="text-button danger" data-remove="${i}" aria-label="Remove card ${i+1}">Remove</button></div><div class="card-sides">${['front','back'].map(side=>`<div><label>${side==='front'?'Term / question':'Definition / answer'}<textarea data-index="${i}" data-side="${side}" placeholder="${side==='front'?'What do you want to remember?':'Add the answer…'}">${esc(c[side])}</textarea></label>${safeImage(c[side+'Image'])?`<div class="editor-image-preview"><img src="${esc(safeImage(c[side+'Image']))}" alt="${side} preview" data-preview-image referrerpolicy="no-referrer"><p class="image-preview-status" role="status">${linkedImage(c[side+'Image'])?'Loading linked image preview…':''}</p></div><button class="remove-image" type="button" data-clear="${i}" data-side="${side}">Remove image</button>`:''}<label>${side==='front'?'Question image':'Definition image'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-image="${i}" data-side="${side}"><small class="image-field-help">${side==='front'?'Shown with this question in flashcards and tests.':'Shown when you flip to the definition.'}</small></label>${editorImageLink(c,side,i)}</div>`).join('')}</div></div>`).join('');}
+function openEditor(id){imageLinkDrafts=new WeakMap();editing=id||null;const s=sets.find(s=>s.id===id);draft=s?structuredClone(s.cards):[blank(),blank()];$('#setTitle').value=s?.title||'';$('#setDescription').value=s?.description||'';$('#setGroup').innerHTML=groupOptions(s?setGroup(s):activeGroup||'');$('#setReadFirst').innerHTML=readFirstOptions(s);$('#editorTitle').textContent=s?'Edit study set':'Create a study set';renderEditors();$('#editor').showModal();}
+function renderEditors(){$('#cardEditors').innerHTML=draft.map((c,i)=>`<div class="card-editor"><div class="card-top"><span>CARD ${i+1}</span><button type="button" class="text-button danger" data-remove="${i}" aria-label="Remove card ${i+1}">Remove</button></div><div class="card-sides">${['front','back'].map(side=>`<div><label>${side==='front'?'Term / question':'Definition / answer'}<textarea data-index="${i}" data-side="${side}" placeholder="${side==='front'?'What do you want to remember?':'Add the answer…'}">${esc(c[side])}</textarea></label>${safeImage(c[side+'Image'])?`<div class="editor-image-preview"><img src="${esc(safeImage(c[side+'Image']))}" alt="${side} preview" data-preview-image referrerpolicy="no-referrer"><p class="image-preview-status" role="status">${linkedImage(c[side+'Image'])?'Loading linked image preview…':''}</p></div><button class="remove-image" type="button" data-clear="${i}" data-side="${side}">Remove image</button>`:''}<label>${side==='front'?'Question image':'Definition image'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-image="${i}" data-side="${side}"><small class="image-field-help">${side==='front'?'Stays with the question.':'Stays with the answer.'}</small></label>${editorImageLink(c,side,i)}</div>`).join('')}</div></div>`).join('');}
 $('#cardEditors').addEventListener('input',e=>{if(e.target.dataset.imageUrl!==undefined){setImageLinkDraft(draft[+e.target.dataset.imageUrl],e.target.dataset.side,e.target.value);e.target.setCustomValidity('');}if(e.target.matches('textarea'))draft[+e.target.dataset.index][e.target.dataset.side]=e.target.value;});
 $('#cardEditors').addEventListener('click',e=>{const t=e.target;if(t.dataset.linkImage!==undefined){const index=+t.dataset.linkImage,side=t.dataset.side,card=draft[index],source=safeImage(imageLinkValue(card,side));if(!imageLinkValue(card,side).trim())return toast('Paste a direct HTTPS image link first.');if(!source||!linkedImage(source)){const input=document.querySelector(`[data-image-url="${index}"][data-side="${side}"]`);input.setCustomValidity('Paste a direct HTTPS image link.');input.reportValidity();return;}card[side+'Image']=source;setImageLinkDraft(card,side,source);renderEditors();return;}if(t.dataset.remove!==undefined){draft.splice(+t.dataset.remove,1);renderEditors();}if(t.dataset.clear!==undefined){const card=draft[+t.dataset.clear];card[t.dataset.side+'Image']='';setImageLinkDraft(card,t.dataset.side,'');renderEditors();}});
 $('#cardEditors').addEventListener('change',async e=>{const t=e.target;if(t.dataset.image===undefined||!t.files[0])return;const file=t.files[0],card=draft[+t.dataset.image],side=t.dataset.side;if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024){t.value='';return toast('Choose a PNG, JPEG, WebP, or GIF under 10 MB.');}try{const result=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});if(!safeImage(result))throw Error();card[side+'Image']=result;setImageLinkDraft(card,side,'');renderEditors();}catch{toast('This image could not be loaded.');}});
-$('#editForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('#setTitle').value.trim();if(!title)return toast('Give your set a title.');let cards;try{cards=editorCardsWithImageLinks();}catch(error){return toast(error.message);}if(!cards.length||cards.some(c=>(!c.front.trim()&&!c.frontImage)||(!c.back.trim()&&!c.backImage)))return toast('Each card needs text or an image on both sides.');const s={id:editing||uid(),title,description:$('#setDescription').value.trim(),group:$('#setGroup').value,cards:structuredClone(cards),updatedAt:Date.now()};try{await persist(editing?sets.map(x=>x.id===editing?s:x):[...sets,s]);$('#editor').close();selected=s.id;renderDetail();toast('Study set saved.');}catch{toast('Could not save. Your browser storage may be full; export a backup.');}});
+$('#editForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('#setTitle').value.trim();if(!title)return toast('Give your set a title.');let cards;try{cards=editorCardsWithImageLinks();}catch(error){return toast(error.message);}if(!cards.length||cards.some(c=>(!c.front.trim()&&!c.frontImage)||(!c.back.trim()&&!c.backImage)))return toast('Each card needs text or an image on both sides.');const s={id:editing||uid(),title,description:$('#setDescription').value.trim(),group:$('#setGroup').value,readFirst:$('#setReadFirst').value==='back'?'back':'front',cards:structuredClone(cards),updatedAt:Date.now()};try{await persist(editing?sets.map(x=>x.id===editing?s:x):[...sets,s]);$('#editor').close();selected=s.id;renderDetail();toast('Study set saved.');}catch{toast('Could not save. Your browser storage may be full; export a backup.');}});
 function download(data,name,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 const csvColumns=['set_id','set_title','set_description','term','definition','term_image','definition_image'];
-function setsToCsv(items){const rows=[[...csvColumns,'set_group']];for(const s of items)for(const c of s.cards)rows.push([s.id,s.title,s.description||'',c.front,c.back,c.frontImage||'',c.backImage||'',setGroup(s)]);return '\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');}
+function setsToCsv(items){const order=items.some(s=>s.readFirst==='back');const rows=[[...csvColumns,'set_group',...(order?['read_first']:[])]];for(const s of items)for(const c of s.cards)rows.push([s.id,s.title,s.description||'',c.front,c.back,c.frontImage||'',c.backImage||'',setGroup(s),...(order?[s.readFirst==='back'?'back':'front']:[])]);return '\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');}
 function exportSets(items){download(setsToCsv(items),`deep-mind-${new Date().toISOString().slice(0,10)}.csv`,'text/csv;charset=utf-8');toast('CSV exported, including images and image links.');}
 function importDelimited(text,name){const rows=parseDelimited(text.replace(/^\uFEFF/,''),/\.tsv$/i.test(name)?'\t':',');if(!rows.length)throw Error('This CSV file has no cards.');const headers=rows[0].map(v=>v.trim().toLowerCase());let imported;
-if(headers.includes('set_id')){if(csvColumns.some(c=>!headers.includes(c))||new Set(headers).size!==headers.length)throw Error('The CSV backup is missing required columns or has duplicate headers.');rows.shift();const groups=new Map();const get=(row,key)=>row[headers.indexOf(key)];for(const row of rows){if(row.length!==headers.length)throw Error('A CSV row has a different number of columns from its header.');const id=get(row,'set_id'),title=get(row,'set_title'),description=get(row,'set_description'),group=headers.includes('set_group')?get(row,'set_group'):'';if(!id.trim())throw Error('Each CSV card needs a set_id.');if(!groups.has(id))groups.set(id,{title,description,group,cards:[]});const s=groups.get(id);if(s.title!==title||s.description!==description||s.group!==group)throw Error('Cards with the same set_id must have matching set details.');s.cards.push({front:get(row,'term'),back:get(row,'definition'),frontImage:get(row,'term_image'),backImage:get(row,'definition_image')});}imported=[...groups.values()];
+if(headers.includes('set_id')){if(csvColumns.some(c=>!headers.includes(c))||new Set(headers).size!==headers.length)throw Error('The CSV backup is missing required columns or has duplicate headers.');rows.shift();const groups=new Map();const get=(row,key)=>row[headers.indexOf(key)];for(const row of rows){if(row.length!==headers.length)throw Error('A CSV row has a different number of columns from its header.');const id=get(row,'set_id'),title=get(row,'set_title'),description=get(row,'set_description'),group=headers.includes('set_group')?get(row,'set_group'):'',readFirst=get(row,'read_first')==='back'?'back':'front';if(!id.trim())throw Error('Each CSV card needs a set_id.');if(!groups.has(id))groups.set(id,{title,description,group,readFirst,cards:[]});const s=groups.get(id);if(s.title!==title||s.description!==description||s.group!==group||s.readFirst!==readFirst)throw Error('Cards with the same set_id must have matching set details.');s.cards.push({front:get(row,'term'),back:get(row,'definition'),frontImage:get(row,'term_image'),backImage:get(row,'definition_image')});}imported=[...groups.values()];
 }else{if(/^(term|front|question)$/i.test(headers[0])&&/^(definition|back|answer)$/i.test(headers[1]||''))rows.shift();if(rows.some(r=>r.length!==2))throw Error('Use two columns (term, definition), or a complete Deep Mind CSV export.');imported=[{title:name.replace(/\.[^.]+$/,''),cards:rows.map(r=>({front:r[0],back:r[1]}))}];}
 return {format:'deep-mind',version:1,sets:imported};}
 function parseDelimited(text,delimiter){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++;}else if(!field||quoted)quoted=!quoted;else field+=c;}else if(c===delimiter&&!quoted){row.push(field);field='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()))rows.push(row);row=[];field='';}else field+=c;}if(quoted)throw Error('An imported quoted field is not closed.');row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows;}
-function validateImported(data){if(!data||!['deep-mind','brian-study'].includes(data.format)||data.version!==1||!Array.isArray(data.sets)||!data.sets.length)throw Error('Choose a Deep Mind CSV export or a CSV with term and definition columns.');return data.sets.map(s=>{if(typeof s.title!=='string'||!s.title.trim()||!Array.isArray(s.cards)||!s.cards.length)throw Error('Every imported set must have a title and cards.');if(s.group!==undefined&&(typeof s.group!=='string'||s.group.trim().length>80))throw Error('Group names must be text of up to 80 characters.');return {id:uid(),...(s.group?.trim()?{group:s.group.trim()}:{}),title:s.title.slice(0,120),description:typeof s.description==='string'?s.description.slice(0,300):'',updatedAt:Date.now(),cards:s.cards.map(c=>{if(!c||typeof c.front!=='string'||typeof c.back!=='string')throw Error('Invalid card format.');for(const side of ['front','back']){if(c[side+'Image']&&!safeImage(c[side+'Image']))throw Error('An imported image is invalid.');if(!c[side].trim()&&!c[side+'Image'])throw Error('Every card needs content on both sides.');}return {front:c.front,back:c.back,frontImage:c.frontImage||'',backImage:c.backImage||''};})};});}
+function validateImported(data){if(!data||!['deep-mind','brian-study'].includes(data.format)||data.version!==1||!Array.isArray(data.sets)||!data.sets.length)throw Error('Choose a Deep Mind CSV export or a CSV with term and definition columns.');return data.sets.map(s=>{if(typeof s.title!=='string'||!s.title.trim()||!Array.isArray(s.cards)||!s.cards.length)throw Error('Every imported set must have a title and cards.');if(s.group!==undefined&&(typeof s.group!=='string'||s.group.trim().length>80))throw Error('Group names must be text of up to 80 characters.');return {id:uid(),...(s.readFirst==='back'?{readFirst:'back'}:{}),...(s.group?.trim()?{group:s.group.trim()}:{}),title:s.title.slice(0,120),description:typeof s.description==='string'?s.description.slice(0,300):'',updatedAt:Date.now(),cards:s.cards.map(c=>{if(!c||typeof c.front!=='string'||typeof c.back!=='string')throw Error('Invalid card format.');for(const side of ['front','back']){if(c[side+'Image']&&!safeImage(c[side+'Image']))throw Error('An imported image is invalid.');if(!c[side].trim()&&!c[side+'Image'])throw Error('Every card needs content on both sides.');}return {front:c.front,back:c.back,frontImage:c.frontImage||'',backImage:c.backImage||''};})};});}
 $('#importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>100*1024*1024)throw Error('Please use a backup smaller than 100 MB.');const text=(await file.text()).replace(/^\uFEFF/,'');let data;if(/\.json$/i.test(file.name)){data=JSON.parse(text);}else{data=importDelimited(text,file.name);}const imported=validateImported(data);await persist([...sets,...imported]);activeGroup=null;pickedSets.clear();$('#search').value='';renderLibrary();toast(`Imported ${imported.length} study set${imported.length===1?'':'s'}.`);}catch(err){toast(err instanceof SyntaxError?'That JSON file could not be read.':err.message||'Import failed.');}finally{e.target.value='';}});
 function shuffled(items){const out=[...items];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function startStudy(mode){
@@ -350,7 +406,7 @@ function startStudy(mode){
   if(!s?.cards.length)return;
   if(mode==='quiz'&&s.cards.length<2)return toast('Add at least two cards to take a quiz.');
   const shuffle=$('#shuffle')?.checked||false;
-  const cards=displayCards(s);
+  const cards=studyCardsForSet(s);
   session={scope:'set',setId:s.id,title:s.title,setCount:1,shuffle,mode,cards:shuffle?shuffled(cards):[...cards],index:0,flipped:false,score:0,answered:false};
   show('study');renderStudy();
 }
@@ -388,9 +444,9 @@ function renderStudy(){
   q.answered=false;
   const side=q.flipped?'back':'front';
   const heading=isGroup?`<div><p class="eyebrow">${q.mode==='quiz'?'GROUP TEST':'GROUP FLASHCARDS'}</p><h2>${esc(q.title)}</h2></div>`:`<h2>${q.mode==='quiz'?'Test your knowledge':'One card at a time.'}</h2>`;
-  $('#study').innerHTML=`${back}<div class="study-top">${heading}<span>${q.index+1} / ${q.cards.length}</span></div>${isGroup?`<p class="group-card-source">From ${esc(c.sourceSetTitle)}</p>`:''}<div class="progress"><div style="width:${q.index/q.cards.length*100}%"></div></div>${typeof studySpeechControls==='function'?studySpeechControls():''}<${q.mode==='quiz'?'div':'button'} class="flashcard" ${q.mode==='quiz'?'':'data-action="flip" aria-label="Flip flashcard"'}><span class="face-label">${q.mode==='quiz'?'QUESTION':side==='front'?'TERM / QUESTION':'DEFINITION / ANSWER'}</span><div class="flash-face">${studyFace(c,q.mode==='quiz'?'front':side)}</div>${q.mode==='quiz'?'':'<span class="flip-hint">Click to flip &middot; or press Space</span>'}</${q.mode==='quiz'?'div':'button'}>${studyImageActions(c,q.mode==='quiz'?'front':side)}${q.mode==='quiz'?'<div id="options" class="quiz-options"></div><p id="feedback" role="status" style="margin-top:18px"></p><div class="study-controls"><button class="primary" id="nextQuestion" data-action="next" hidden>Continue &rarr;</button></div>':`<div class="study-controls"><button class="secondary" data-action="previous" ${q.index===0?'disabled':''}>&larr; Previous</button><button class="secondary" data-action="flip">Flip card</button><button class="primary" data-action="next">${q.index===q.cards.length-1?'Finish':'Next &rarr;'}</button></div>`}`;
+  $('#study').innerHTML=`${back}<div class="study-top">${heading}<span>${q.index+1} / ${q.cards.length}</span></div>${isGroup?`<p class="group-card-source">From ${esc(c.sourceSetTitle)}</p>`:''}<div class="progress"><div style="width:${q.index/q.cards.length*100}%"></div></div>${typeof studySpeechControls==='function'?studySpeechControls():''}<${q.mode==='quiz'?'div':'button'} class="flashcard" ${q.mode==='quiz'?'':'data-action="flip" aria-label="Flip flashcard"'}><span class="face-label">${q.mode==='quiz'?'QUESTION':definitionSide(c,side)?'DEFINITION / ANSWER':'TERM / QUESTION'}</span><div class="flash-face">${studyFace(c,q.mode==='quiz'?'front':side)}</div>${q.mode==='quiz'?'':'<span class="flip-hint">Click to flip &middot; or press Space</span>'}</${q.mode==='quiz'?'div':'button'}>${studyImageActions(c,q.mode==='quiz'?'front':side)}${q.mode==='quiz'?'<div id="options" class="quiz-options"></div><p id="feedback" role="status" style="margin-top:18px"></p><div class="study-controls"><button class="primary" id="nextQuestion" data-action="next" hidden>Continue &rarr;</button></div>':`<div class="study-controls"><button class="secondary" data-action="previous" ${q.index===0?'disabled':''}>&larr; Previous</button><button class="secondary" data-action="flip">Flip card</button><button class="primary" data-action="next">${q.index===q.cards.length-1?'Finish':'Next &rarr;'}</button></div>`}`;
   if(q.mode==='quiz'){
-    const key=x=>JSON.stringify([x.back,x.backImage||'']);
+    const key=x=>JSON.stringify([x.back,displayImage(x,'back')]);
     const unique=[...new Map(q.cards.filter(x=>key(x)!==key(c)).map(x=>[key(x),x])).values()];
     q.options=shuffled([c,...shuffled(unique).slice(0,3)]);
     $('#options').innerHTML=q.options.map((x,i)=>`<button class="quiz-option" data-option="${i}">${face(x,'back')}</button>`).join('');

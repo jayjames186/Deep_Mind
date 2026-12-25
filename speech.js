@@ -117,18 +117,22 @@ function speakReadAloud(text, target = 'study', language = '') {
     speechStatus(target, 'Chrome could not start reading. Try another voice in Settings.');
   }
 }
-function studySpeechLanguage() {
-  const card = session.cards[session.index];
-  const id = card?.sourceSetId || session.setId;
-  const title = card?.sourceSetTitle || session.title;
-  const flipped = session.mode === 'flash' && session.flipped;
+function setFrontLanguage(id,title) {
   if (typeof careerHubSet !== 'undefined' && (id === careerHubSet.id || title === careerHubSet.title)) {
-    return flipped ? 'es' : 'en';
+    return 'en';
   }
   const spanish = title === 'A little everyday Spanish' ||
     (typeof spanishPhraseSet !== 'undefined' && (id === spanishPhraseSet.id || title === spanishPhraseSet.title));
-  if (!spanish) return '';
-  return flipped ? 'en' : 'es';
+  return spanish ? 'es' : '';
+}
+function studyReadsDefinition() {
+  return (session.mode === 'flash' && !!session.flipped) !== !!session.cards[session.index]?.reversed;
+}
+function studySpeechLanguage() {
+  const card = session.cards[session.index];
+  const lang = setFrontLanguage(card?.sourceSetId || session.setId, card?.sourceSetTitle || session.title);
+  if (!lang || !studyReadsDefinition()) return lang;
+  return lang === 'en' ? 'es' : 'en';
 }
 function studySpeechText() {
   const side = session.mode === 'flash' && session.flipped ? 'back' : 'front';
@@ -137,7 +141,7 @@ function studySpeechText() {
 function studySpeechControls() {
   if (!speechSupported || !speechPreferences.enabled) return '';
   const text = studySpeechText().trim();
-  const label = session.mode === 'quiz' ? 'Read question' : session.flipped ? 'Read definition' : 'Read term';
+  const label = session.mode === 'quiz' ? 'Read question' : studyReadsDefinition() ? 'Read definition' : 'Read term';
   return `<div class="study-speech"><button type="button" class="secondary" id="readStudySpeech" ${text ? '' : 'disabled'}>${label}</button><button type="button" class="text-button" id="stopStudySpeech" disabled>Stop reading</button><span id="speechStudyStatus" role="status" aria-live="polite">${text ? '' : 'This side has no text to read.'}</span></div>`;
 }
 function readStudyText() {
@@ -157,7 +161,7 @@ function refreshSpeechVoices() {
   }
 }
 function speechSettingsMarkup() {
-  return `<section class="settings-panel speech-settings" aria-labelledby="speechSettingsTitle"><div class="settings-title"><div><h2 id="speechSettingsTitle">Read aloud</h2><p>Let Chrome read flashcard terms, definitions, and quiz questions aloud as you study.</p></div></div><label class="speech-toggle"><input type="checkbox" id="speechEnabled" ${speechPreferences.enabled ? 'checked' : ''} ${speechSupported ? '' : 'disabled'}><span>Read flashcard terms, definitions, and quiz questions aloud</span></label><p class="speech-settings-help">CareerHub reads the English prompt first and the Spanish response on the back. Everyday Conversations starts in Spanish. Quiz answer choices stay silent. You can replay either side or stop reading at any time.</p><div class="speech-voice-fields"><label for="speechGender">Voice gender<select id="speechGender" ${speechSupported ? '' : 'disabled'}><option value="default">Browser default / all voices</option><option value="female">Female</option><option value="male">Male</option></select></label><label for="speechVoice">Voice<select id="speechVoice" aria-describedby="speechVoiceHelp"></select></label></div><p id="speechVoiceHelp" class="speech-settings-help" role="status"></p><div class="speech-preview-actions"><button type="button" class="secondary" id="previewSpeech">Preview voice</button><button type="button" class="text-button" id="stopSpeechPreview" disabled>Stop preview</button></div><p id="speechPreviewStatus" role="status" aria-live="polite"></p><p id="speechSaveStatus" role="status">Your read-aloud preferences save automatically in this browser.</p></section>`;
+  return `<section class="settings-panel speech-settings" aria-labelledby="speechSettingsTitle"><div class="settings-title"><div><h2 id="speechSettingsTitle">Read aloud</h2><p>Let Chrome read flashcard terms, definitions, and quiz questions aloud as you study.</p></div></div><label class="speech-toggle"><input type="checkbox" id="speechEnabled" ${speechPreferences.enabled ? 'checked' : ''} ${speechSupported ? '' : 'disabled'}><span>Read flashcard terms, definitions, and quiz questions aloud</span></label><p class="speech-settings-help">Choose which side to read first in each study set. On Spanish study sets, the voice follows the language of the displayed side. Quiz answer choices stay silent. You can replay either side or stop reading at any time.</p><div class="speech-voice-fields"><label for="speechGender">Voice gender<select id="speechGender" ${speechSupported ? '' : 'disabled'}><option value="default">Browser default / all voices</option><option value="female">Female</option><option value="male">Male</option></select></label><label for="speechVoice">Voice<select id="speechVoice" aria-describedby="speechVoiceHelp"></select></label></div><p id="speechVoiceHelp" class="speech-settings-help" role="status"></p><div class="speech-preview-actions"><button type="button" class="secondary" id="previewSpeech">Preview voice</button><button type="button" class="text-button" id="stopSpeechPreview" disabled>Stop preview</button></div><p id="speechPreviewStatus" role="status" aria-live="polite"></p><p id="speechSaveStatus" role="status">Your read-aloud preferences save automatically in this browser.</p></section>`;
 }
 function refreshSpeechSettings() {
   if (!$('#speechVoice')) return;
