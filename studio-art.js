@@ -232,25 +232,28 @@ const studioArtwork = (() => {
     "1f8vz2m": ["harmony-14", "s3217j"],
     "24c3mc": ["harmony-15", "1whpx17"]
   };
+  const krita = {
+    "461ocn": ["krita-01", "8m9137"],
+    "1v7t8is": ["krita-02", "1t78ptf"],
+    "1jjx6az": ["krita-03", "17zpowh"],
+    "c5ovf2": ["krita-04", "2jd6zs"],
+    "12myl1q": ["krita-05", "70gf6v"],
+    "8ga7v7": ["krita-06", "12uvine"],
+    "15kcwnx": ["krita-07", "1y54g4j"],
+    "1007uq7": ["krita-08", "13o8upn"],
+    "5dcyug": ["krita-09", "1f6jvt1"],
+    "vszcfp": ["krita-10", "3a7rr8"],
+    "1wpnx7v": ["krita-11", "zk3pki"],
+    "e2h4i9": ["krita-12", "mhjm80"],
+    "ha44dy": ["krita-13", "1u1h5me"],
+    "17hdnlr": ["krita-14", "66qa4d"],
+    "15owxx8": ["krita-15", "xytnjz"]
+  };
   const illustrations = {
     '01': drawings, '02': modeling, '03': blender, '04': photoshop,
-    '05': maxArt, '06': principles, '07': maya, '08': harmony
+    '05': maxArt, '06': principles, '07': maya, '08': harmony, '09': krita
   };
   const diagrams = {
-    "461ocn": "09-01",
-    "1v7t8is": "09-02",
-    "1jjx6az": "09-03",
-    "c5ovf2": "09-04",
-    "12myl1q": "09-05",
-    "8ga7v7": "09-06",
-    "15kcwnx": "09-07",
-    "1007uq7": "09-08",
-    "5dcyug": "09-09",
-    "vszcfp": "09-10",
-    "1wpnx7v": "09-11",
-    "e2h4i9": "09-12",
-    "ha44dy": "09-13",
-    "17hdnlr": "09-14",
     "l0eyvw": "10-01",
     "1932jya": "10-02",
     "1dgmvyy": "10-03",
