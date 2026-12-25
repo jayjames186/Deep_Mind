@@ -24,8 +24,8 @@ assert.equal(art.cards({...set,group:'Other'}),set.cards);
 assert.equal(art.cards({...set,title:'03 Blender'})[1].studioDiagram,undefined);
 const manifest = fs.readFileSync(__dirname+'/studio-art.js','utf8');
 const ids = [...manifest.matchAll(/"([0-9]{2}-[0-9]{2})"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,95);
-for(const prefix of ['drawing','modeling','blender','photoshop']){
+assert.equal(new Set(ids).size,76);
+for(const prefix of ['drawing','modeling','blender','photoshop','max']){
   const illustrations = [...manifest.matchAll(new RegExp('"('+prefix+'-[0-9]{2})"','g'))].map(m=>m[1]);
   assert.deepEqual(illustrations,Array.from({length:30},(_,i)=>prefix+'-'+String(i+1).padStart(2,'0')));
   ids.push(...illustrations);
@@ -57,6 +57,15 @@ assert.equal(photoshopCards[1].studioDiagram,'photoshop-04');
 assert.equal(photoshopCards[2],photoshopSet.cards[2]);
 assert.equal(photoshopCards[3],mouse);
 assert.equal(art.cards({...photoshopSet,title:blenderSet.title})[0],sky);
+const frame = {front:'How do you frame a selected object across the viewports in 3ds Max?'};
+const oldFrame = 'data:image/webp;base64,'+fs.readFileSync(__dirname+'/studio-art/05-03.webp').toString('base64');
+const maxSet = {...set,title:'05 3ds Max',cards:[frame,{...frame,frontImage:oldFrame},{...frame,frontImage:custom.frontImage},sky]};
+const maxCards = art.cards(maxSet);
+assert.equal(maxCards[0].studioDiagram,'max-03');
+assert.equal(maxCards[1].studioDiagram,'max-03');
+assert.equal(maxCards[2],maxSet.cards[2]);
+assert.equal(maxCards[3],sky);
+assert.equal(art.cards({...maxSet,title:photoshopSet.title})[0],frame);
 for(let i=1;i<=11;i++) ids.push(String(i).padStart(2,'0'));
 for(const id of ids)assert.equal(fs.readFileSync(__dirname+'/studio-art/'+id+'.webp').toString('ascii',8,12),'WEBP');
 console.log('Animation Studio artwork passed');
