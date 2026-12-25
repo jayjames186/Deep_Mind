@@ -13,22 +13,42 @@ const studioArtwork = (() => {
     "09 Krita",
     "10 After Effects",
     "11 Substance 3D Painter"
-]);
+  ]);
+  // Each drawing pairs its new filename with a fingerprint of the original
+  // embedded WebP. Only substitute those defaults or fill a blank image.
+  const drawings = {
+    "1xoxk43": ["drawing-01", "yyq6tn"],
+    "1jus84w": ["drawing-02", "1ygfcdu"],
+    "1958nhx": ["drawing-03", "1orzzgr"],
+    "500xzu": ["drawing-04", "id17o8"],
+    "b1e1l4": ["drawing-05", "f80a9b"],
+    "1goagce": ["drawing-06", "14mqxqc"],
+    "imo6ay": ["drawing-07", "h1aggo"],
+    "1go2m3j": ["drawing-08", "u2072i"],
+    "h5efdx": ["drawing-09", "1cgaca6"],
+    "15ny2bt": ["drawing-10", "1hkxbvz"],
+    "1aeh8i1": ["drawing-11", "1r21mjq"],
+    "1ya0tgg": ["drawing-12", "1nipgcu"],
+    "889nvi": ["drawing-13", "1249zie"],
+    "gry796": ["drawing-14", "15znqon"],
+    "5y6puj": ["drawing-15", "ffss31"],
+    "c2izf7": ["drawing-16", "17kgqc3"],
+    "myimhs": ["drawing-17", "1jl9rng"],
+    "rnthrf": ["drawing-18", "1ahy5nt"],
+    "nsln8i": ["drawing-19", "l1yp23"],
+    "1929fho": ["drawing-20", "1m863co"],
+    "1ghmvob": ["drawing-21", "13h6n76"],
+    "1pmuz90": ["drawing-22", "2ke48m"],
+    "4h6q0x": ["drawing-23", "1vczuhg"],
+    "5yvvss": ["drawing-24", "112o0tu"],
+    "1y13ye9": ["drawing-25", "hnzbht"],
+    "1b6e8ai": ["drawing-26", "1jlnv17"],
+    "l9fw8a": ["drawing-27", "30fd1f"],
+    "1op9htn": ["drawing-28", "19ieug0"],
+    "am1n9d": ["drawing-29", "inrs0j"],
+    "wtv8td": ["drawing-30", "gqolt5"]
+  };
   const diagrams = {
-    "1jus84w": "01-02",
-    "500xzu": "01-04",
-    "1goagce": "01-06",
-    "1ya0tgg": "01-12",
-    "889nvi": "01-13",
-    "5y6puj": "01-15",
-    "c2izf7": "01-16",
-    "myimhs": "01-17",
-    "1ghmvob": "01-21",
-    "1pmuz90": "01-22",
-    "5yvvss": "01-24",
-    "1b6e8ai": "01-26",
-    "l9fw8a": "01-27",
-    "wtv8td": "01-30",
     "1n021z1": "02-03",
     "o0x9j5": "02-04",
     "tjvntn": "02-05",
@@ -169,17 +189,27 @@ const studioArtwork = (() => {
   function topic(set) {
     return set.group === 'Animation Studio' && titles.has(set.title) ? set.title.slice(0,2) : '';
   }
-  function questionKey(question) {
+  function fingerprint(value) {
     let hash = 2166136261;
-    for (const ch of question.trim()) hash = Math.imul(hash ^ ch.codePointAt(0), 16777619);
+    for (const ch of value) hash = Math.imul(hash ^ ch.codePointAt(0), 16777619);
     return (hash >>> 0).toString(36);
   }
   function cards(set) {
     const number = topic(set);
     if (!number) return set.cards;
     return set.cards.map(card => {
-      if (card.frontImage || !card.front) return card;
-      const id = diagrams[questionKey(card.front)];
+      if (!card.front) return card;
+      const key = fingerprint(card.front.trim());
+      if (number === '01') {
+        const entry = drawings[key];
+        if (!entry) return card;
+        const [id, legacy] = entry;
+        const image = card.frontImage;
+        if (image && (!image.startsWith('data:image/webp;base64,') || fingerprint(image) !== legacy)) return card;
+        return {...card, frontImage:'', studioDiagram:id};
+      }
+      if (card.frontImage) return card;
+      const id = diagrams[key];
       return id?.startsWith(number + '-') ? {...card, studioDiagram:id} : card;
     });
   }
