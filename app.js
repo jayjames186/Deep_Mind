@@ -2,14 +2,21 @@
 const $ = s => document.querySelector(s);
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeImage = s => typeof s === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
-const face = (c, side) => `<div>${esc(c[side])}</div>${safeImage(c[side+'Image']) ? `<img src="${c[side+'Image']}" alt="${side === 'front' ? 'Question' : 'Answer'} image">` : ''}`;
+function safeImage(value){
+  if(typeof value!=='string')return '';
+  if(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(value))return value;
+  const text=value.trim();
+  if(!/^https:\/\//i.test(text)||/[\u0000-\u001f\u007f]/.test(text))return '';
+  try{const url=new URL(text);return url.protocol==='https:'&&url.hostname&&!url.username&&!url.password?url.href:'';}catch{return '';}
+}
+const linkedImage = value => typeof value==='string' && /^https:\/\//i.test(value.trim()) && !!safeImage(value);
+const face = (c, side) => `<div>${esc(c[side])}</div>${safeImage(c[side+'Image']) ? `<img src="${esc(safeImage(c[side+'Image']))}" alt="${side === 'front' ? 'Question' : 'Answer'} image" referrerpolicy="no-referrer">` : ''}`;
 function studyAttachments(c,side){
   const question=safeImage(c.frontImage),definition=side==='back'?safeImage(c.backImage):'';
   return [...(question?[{side:'front',image:question,label:'Question image'}]:[]),...(definition&&definition!==question?[{side:'back',image:definition,label:'Definition image'}]:[])];
 }
 function studyFace(c,side){
-  return `<div class="study-face-text">${esc(c[side])}</div>`+studyAttachments(c,side).map(item=>`<div class="study-attachment"><img src="${item.image}" alt="${item.label}" decoding="async"><span class="study-image-caption">${item.label}</span></div>`).join('');
+  return `<div class="study-face-text">${esc(c[side])}</div>`+studyAttachments(c,side).map(item=>`<div class="study-attachment"><img src="${esc(item.image)}" alt="${item.label}" decoding="async" referrerpolicy="no-referrer"><span class="study-image-caption">${item.label}</span></div>`).join('');
 }
 function studyImageActions(c,side){
   const images=studyAttachments(c,side);
@@ -23,6 +30,7 @@ function openStudyImage(side){
   const label=side==='front'?'Question image':'Definition image';
   $('#studyImageTitle').textContent=label;
   $('#studyImageContext').textContent=card.front||'Image question';
+  $('#studyImageError').textContent='';
   $('#fullStudyImage').src=source;$('#fullStudyImage').alt=label;
   $('#studyImageZoom').value='100';$('#studyImageCanvas').style.width='100%';
   $('#studyImageDialog').showModal();
@@ -34,6 +42,50 @@ $('#studyImageZoom').addEventListener('change',e=>{
 });
 $('#studyImageDialog').addEventListener('close',()=>{$('#fullStudyImage').removeAttribute('src');});
 let db, sets = [], selected, editing, draft = [], session, toastTimer;
+let imageLinkDrafts = new WeakMap();
+function imageLinkValue(card,side){
+  const pending=imageLinkDrafts.get(card);
+  return pending&&Object.hasOwn(pending,side)?pending[side]:linkedImage(card[side+'Image'])?card[side+'Image']:'';
+}
+function setImageLinkDraft(card,side,value){
+  imageLinkDrafts.set(card,{...imageLinkDrafts.get(card),[side]:value});
+}
+function editorImageLink(card,side,index){
+  const id=`image-link-${index}-${side}`;
+  return `<div class="image-link-field"><label class="image-link-label" for="${id}">${side==='front'?'Question':'Definition'} image link</label><div class="image-link-row"><input id="${id}" type="url" inputmode="url" autocomplete="off" spellcheck="false" data-image-url="${index}" data-side="${side}" value="${esc(imageLinkValue(card,side))}" placeholder="https://example.com/image.png" aria-describedby="${id}-help"><button type="button" class="secondary" data-link-image="${index}" data-side="${side}">Use link</button></div><small id="${id}-help" class="image-field-help">Paste a direct HTTPS image link, or upload a file above.</small></div>`;
+}
+function editorCardsWithImageLinks(){
+  return draft.map((card,index)=>{
+    const next={...card};
+    for(const side of ['front','back']){
+      const text=imageLinkValue(card,side).trim();
+      if(text){
+        const source=safeImage(text);
+        if(!source||!linkedImage(source)){
+          const input=document.querySelector(`[data-image-url="${index}"][data-side="${side}"]`);
+          input?.setCustomValidity('Use a direct HTTPS image link.');input?.reportValidity();
+          throw Error(`Card ${index+1}: use a direct HTTPS link for the ${side==='front'?'question':'definition'} image.`);
+        }
+        next[side+'Image']=source;
+      }else if(linkedImage(next[side+'Image']))next[side+'Image']='';
+    }
+    return next;
+  });
+}
+document.addEventListener('load',e=>{
+  const img=e.target;
+  if(!img.matches?.('img[data-preview-image]'))return;
+  const status=img.closest('.editor-image-preview')?.querySelector('.image-preview-status');
+  if(status)status.textContent=linkedImage(img.getAttribute('src'))?'Linked image preview.':'';
+},true);
+document.addEventListener('error',e=>{
+  const img=e.target;
+  if(!img.matches?.('img'))return;
+  const preview=img.closest('.editor-image-preview'),attachment=img.closest('.study-attachment');
+  if(preview){const status=preview.querySelector('.image-preview-status');if(status)status.textContent='Image could not load. Check that the link opens the image itself, or upload a file.';}
+  if(attachment){const caption=attachment.querySelector('.study-image-caption');if(caption)caption.textContent=img.alt+' unavailable. Check the image link in Edit set.';}
+  if(img.id==='fullStudyImage')$('#studyImageError').textContent='This image could not load. Its host may block linking, or the link may have changed.';
+},true);
 let groups = [], activeGroup = null, groupEditing = null;
 let groupShuffle = true;
 const pickedSets = new Set();
@@ -226,16 +278,16 @@ $('#clearSelection').onclick=()=>{pickedSets.clear();renderSelection();};
 $('#moveSets').onclick=movePickedSets;
 function renderDetail(){const s=sets.find(s=>s.id===selected);if(!s)return renderLibrary();show('detail');$('#detail').innerHTML=`<button class="back-button" data-action="home">← Your library</button><div class="detail-heading"><div><p class="eyebrow">${s.cards.length} CARDS · ${esc(setGroup(s)||'Ungrouped')}</p><h1>${esc(s.title)}</h1><p>${esc(s.description)}</p></div><div class="actions"><button class="secondary" data-action="edit">Edit set</button><button class="secondary" data-action="export">Export CSV</button><button class="secondary danger" data-action="delete">Delete</button></div></div><div class="actions"><button class="primary" data-action="flash">Study flashcards →</button><button class="secondary" data-action="quiz">Take a quiz</button><label style="margin:0;font-weight:400"><input type="checkbox" id="shuffle"> Shuffle cards</label></div><div class="card-list">${s.cards.map(c=>`<div class="card-row"><div>${face(c,'front')}</div><div>${face(c,'back')}</div></div>`).join('')}</div>`;}
 function blank(){return {front:'',back:'',frontImage:'',backImage:''};}
-function openEditor(id){editing=id||null;const s=sets.find(s=>s.id===id);draft=s?structuredClone(s.cards):[blank(),blank()];$('#setTitle').value=s?.title||'';$('#setDescription').value=s?.description||'';$('#setGroup').innerHTML=groupOptions(s?setGroup(s):activeGroup||'');$('#editorTitle').textContent=s?'Edit study set':'Create a study set';renderEditors();$('#editor').showModal();}
-function renderEditors(){$('#cardEditors').innerHTML=draft.map((c,i)=>`<div class="card-editor"><div class="card-top"><span>CARD ${i+1}</span><button type="button" class="text-button danger" data-remove="${i}" aria-label="Remove card ${i+1}">Remove</button></div><div class="card-sides">${['front','back'].map(side=>`<div><label>${side==='front'?'Term / question':'Definition / answer'}<textarea data-index="${i}" data-side="${side}" placeholder="${side==='front'?'What do you want to remember?':'Add the answer…'}">${esc(c[side])}</textarea></label>${safeImage(c[side+'Image'])?`<img src="${c[side+'Image']}" alt="${side} preview"><button class="remove-image" type="button" data-clear="${i}" data-side="${side}">Remove image</button>`:''}<label>${side==='front'?'Question image':'Definition image'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-image="${i}" data-side="${side}"><small class="image-field-help">${side==='front'?'Shown with this question in flashcards and tests.':'Shown when you flip to the definition.'}</small></label></div>`).join('')}</div></div>`).join('');}
-$('#cardEditors').addEventListener('input',e=>{if(e.target.matches('textarea'))draft[+e.target.dataset.index][e.target.dataset.side]=e.target.value;});
-$('#cardEditors').addEventListener('click',e=>{const t=e.target;if(t.dataset.remove!==undefined){draft.splice(+t.dataset.remove,1);renderEditors();}if(t.dataset.clear!==undefined){draft[+t.dataset.clear][t.dataset.side+'Image']='';renderEditors();}});
-$('#cardEditors').addEventListener('change',async e=>{const t=e.target;if(t.dataset.image===undefined||!t.files[0])return;const file=t.files[0],card=draft[+t.dataset.image],side=t.dataset.side;if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024){t.value='';return toast('Choose a PNG, JPEG, WebP, or GIF under 10 MB.');}try{const result=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});if(!safeImage(result))throw Error();card[side+'Image']=result;renderEditors();}catch{toast('This image could not be loaded.');}});
-$('#editForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('#setTitle').value.trim();if(!title)return toast('Give your set a title.');if(!draft.length||draft.some(c=>(!c.front.trim()&&!c.frontImage)||(!c.back.trim()&&!c.backImage)))return toast('Each card needs text or an image on both sides.');const s={id:editing||uid(),title,description:$('#setDescription').value.trim(),group:$('#setGroup').value,cards:structuredClone(draft),updatedAt:Date.now()};try{await persist(editing?sets.map(x=>x.id===editing?s:x):[...sets,s]);$('#editor').close();selected=s.id;renderDetail();toast('Study set saved.');}catch{toast('Could not save. Your browser storage may be full; export a backup.');}});
+function openEditor(id){imageLinkDrafts=new WeakMap();editing=id||null;const s=sets.find(s=>s.id===id);draft=s?structuredClone(s.cards):[blank(),blank()];$('#setTitle').value=s?.title||'';$('#setDescription').value=s?.description||'';$('#setGroup').innerHTML=groupOptions(s?setGroup(s):activeGroup||'');$('#editorTitle').textContent=s?'Edit study set':'Create a study set';renderEditors();$('#editor').showModal();}
+function renderEditors(){$('#cardEditors').innerHTML=draft.map((c,i)=>`<div class="card-editor"><div class="card-top"><span>CARD ${i+1}</span><button type="button" class="text-button danger" data-remove="${i}" aria-label="Remove card ${i+1}">Remove</button></div><div class="card-sides">${['front','back'].map(side=>`<div><label>${side==='front'?'Term / question':'Definition / answer'}<textarea data-index="${i}" data-side="${side}" placeholder="${side==='front'?'What do you want to remember?':'Add the answer…'}">${esc(c[side])}</textarea></label>${safeImage(c[side+'Image'])?`<div class="editor-image-preview"><img src="${esc(safeImage(c[side+'Image']))}" alt="${side} preview" data-preview-image referrerpolicy="no-referrer"><p class="image-preview-status" role="status">${linkedImage(c[side+'Image'])?'Loading linked image preview…':''}</p></div><button class="remove-image" type="button" data-clear="${i}" data-side="${side}">Remove image</button>`:''}<label>${side==='front'?'Question image':'Definition image'}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-image="${i}" data-side="${side}"><small class="image-field-help">${side==='front'?'Shown with this question in flashcards and tests.':'Shown when you flip to the definition.'}</small></label>${editorImageLink(c,side,i)}</div>`).join('')}</div></div>`).join('');}
+$('#cardEditors').addEventListener('input',e=>{if(e.target.dataset.imageUrl!==undefined){setImageLinkDraft(draft[+e.target.dataset.imageUrl],e.target.dataset.side,e.target.value);e.target.setCustomValidity('');}if(e.target.matches('textarea'))draft[+e.target.dataset.index][e.target.dataset.side]=e.target.value;});
+$('#cardEditors').addEventListener('click',e=>{const t=e.target;if(t.dataset.linkImage!==undefined){const index=+t.dataset.linkImage,side=t.dataset.side,card=draft[index],source=safeImage(imageLinkValue(card,side));if(!imageLinkValue(card,side).trim())return toast('Paste a direct HTTPS image link first.');if(!source||!linkedImage(source)){const input=document.querySelector(`[data-image-url="${index}"][data-side="${side}"]`);input.setCustomValidity('Paste a direct HTTPS image link.');input.reportValidity();return;}card[side+'Image']=source;setImageLinkDraft(card,side,source);renderEditors();return;}if(t.dataset.remove!==undefined){draft.splice(+t.dataset.remove,1);renderEditors();}if(t.dataset.clear!==undefined){const card=draft[+t.dataset.clear];card[t.dataset.side+'Image']='';setImageLinkDraft(card,t.dataset.side,'');renderEditors();}});
+$('#cardEditors').addEventListener('change',async e=>{const t=e.target;if(t.dataset.image===undefined||!t.files[0])return;const file=t.files[0],card=draft[+t.dataset.image],side=t.dataset.side;if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>10*1024*1024){t.value='';return toast('Choose a PNG, JPEG, WebP, or GIF under 10 MB.');}try{const result=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});if(!safeImage(result))throw Error();card[side+'Image']=result;setImageLinkDraft(card,side,'');renderEditors();}catch{toast('This image could not be loaded.');}});
+$('#editForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('#setTitle').value.trim();if(!title)return toast('Give your set a title.');let cards;try{cards=editorCardsWithImageLinks();}catch(error){return toast(error.message);}if(!cards.length||cards.some(c=>(!c.front.trim()&&!c.frontImage)||(!c.back.trim()&&!c.backImage)))return toast('Each card needs text or an image on both sides.');const s={id:editing||uid(),title,description:$('#setDescription').value.trim(),group:$('#setGroup').value,cards:structuredClone(cards),updatedAt:Date.now()};try{await persist(editing?sets.map(x=>x.id===editing?s:x):[...sets,s]);$('#editor').close();selected=s.id;renderDetail();toast('Study set saved.');}catch{toast('Could not save. Your browser storage may be full; export a backup.');}});
 function download(data,name,type='application/json'){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 const csvColumns=['set_id','set_title','set_description','term','definition','term_image','definition_image'];
 function setsToCsv(items){const rows=[[...csvColumns,'set_group']];for(const s of items)for(const c of s.cards)rows.push([s.id,s.title,s.description||'',c.front,c.back,c.frontImage||'',c.backImage||'',setGroup(s)]);return '\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');}
-function exportSets(items){download(setsToCsv(items),`deep-mind-${new Date().toISOString().slice(0,10)}.csv`,'text/csv;charset=utf-8');toast('CSV exported, including your sets and images.');}
+function exportSets(items){download(setsToCsv(items),`deep-mind-${new Date().toISOString().slice(0,10)}.csv`,'text/csv;charset=utf-8');toast('CSV exported, including images and image links.');}
 function importDelimited(text,name){const rows=parseDelimited(text.replace(/^\uFEFF/,''),/\.tsv$/i.test(name)?'\t':',');if(!rows.length)throw Error('This CSV file has no cards.');const headers=rows[0].map(v=>v.trim().toLowerCase());let imported;
 if(headers.includes('set_id')){if(csvColumns.some(c=>!headers.includes(c))||new Set(headers).size!==headers.length)throw Error('The CSV backup is missing required columns or has duplicate headers.');rows.shift();const groups=new Map();const get=(row,key)=>row[headers.indexOf(key)];for(const row of rows){if(row.length!==headers.length)throw Error('A CSV row has a different number of columns from its header.');const id=get(row,'set_id'),title=get(row,'set_title'),description=get(row,'set_description'),group=headers.includes('set_group')?get(row,'set_group'):'';if(!id.trim())throw Error('Each CSV card needs a set_id.');if(!groups.has(id))groups.set(id,{title,description,group,cards:[]});const s=groups.get(id);if(s.title!==title||s.description!==description||s.group!==group)throw Error('Cards with the same set_id must have matching set details.');s.cards.push({front:get(row,'term'),back:get(row,'definition'),frontImage:get(row,'term_image'),backImage:get(row,'definition_image')});}imported=[...groups.values()];
 }else{if(/^(term|front|question)$/i.test(headers[0])&&/^(definition|back|answer)$/i.test(headers[1]||''))rows.shift();if(rows.some(r=>r.length!==2))throw Error('Use two columns (term, definition), or a complete Deep Mind CSV export.');imported=[{title:name.replace(/\.[^.]+$/,''),cards:rows.map(r=>({front:r[0],back:r[1]}))}];}

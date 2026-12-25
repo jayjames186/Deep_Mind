@@ -10,7 +10,11 @@ Your sets and images are saved in IndexedDB in the current browser. Data does no
 
 ## Question images
 
-Open a set, choose **Edit set**, and add a file under the card's **Question image** field. PNG, JPEG, WebP, and GIF files up to 10 MB are supported. CSV backups use `term_image` for an embedded question image and `definition_image` for an embedded definition image.
+Open a set and choose **Edit set**. Add a file under **Question image**, or paste a direct HTTPS URL into **Question image link**. The definition side has the same upload and link options. **Use link** applies the URL and shows a preview; **Save study set** also applies links you typed without using the preview button. Pending links stay in their fields when another card's preview is updated. Uploaded PNG, JPEG, WebP, and GIF files up to 10 MB remain supported.
+
+Use a link that opens the image itself, rather than a webpage containing it. Query strings and image URLs without a file extension work when the server returns an image. A preview message explains links that fail to load. Remove an image with **Remove image**, or clear its link field and save. Linked images depend on the host and an internet connection; uploading a file keeps a self-contained copy instead. Image requests do not send the study page as a referrer.
+
+CSV backups use `term_image` for the question image and `definition_image` for the definition image. They preserve uploaded images as base64 data and linked images as HTTPS URLs; they do not download linked files into the backup. Both sources can be used together in the same set, including image-only question sides.
 
 The question image appears with its question in both flashcards and tests, including full-group sessions and shuffled cards. It remains visible when a flashcard is flipped to its definition; a separate definition image also appears when attached. A definition image is never substituted for a missing question image. Cards that contain only an image on their question side also work.
 
@@ -33,7 +37,7 @@ CSV backups include group assignments in the optional `set_group` column. Existi
 ## Import and export
 
 - **Export CSV** in the library downloads all sets into one CSV file. Within a set, it exports only that set.
-- CSV exports preserve set titles, descriptions, card text, and images. Images are stored as base64 data inside image columns so importing the file restores them.
+- CSV exports preserve set titles, descriptions, card text, images, and image links. Uploaded images are stored as base64 data inside image columns; linked images keep their HTTPS URLs.
 - **Import CSV** accepts a Deep Mind CSV export or a simple two-column CSV with term and definition. An optional header can be `term,definition`, `front,back`, or `question,answer`. Quoted fields support commas, double quotes, and line breaks.
 - Full export columns: `set_id,set_title,set_description,term,definition,term_image,definition_image,set_group`. Each row represents one card. Sets are grouped by set_id, so sets with identical titles remain separate. The original seven-column format is still accepted.
 - Imports add new sets; importing a file twice creates duplicates. Existing sets are never overwritten.
@@ -65,6 +69,8 @@ Run `node groups-test.cjs` for group backup compatibility, filtering, validation
 Run `node group-study-test.cjs` for complete group coverage, root filtering, source sets, images, quiz choices, results, restart/navigation, empty groups, and large tests. The browser checks also complete all 217 flashcards and all 217 quiz questions at phone, tablet, and desktop widths, and verify that CSV export still includes grouped sets.
 
 Run `node study-images-test.cjs` for question/definition image separation, image-only questions, preview validation, zoom, and modal keyboard safety. The workspace's `../study-images-browser-check.cjs` verifies all 20 diagrams from the supplied CSV in individual and group flashcards/tests, including shuffled association, actual image decoding, upload, reload, preview, zoom, and CSV export at phone, tablet, and desktop widths.
+
+Run `node image-links-test.cjs` for HTTPS URL validation, escaping, upload preservation, pending links, link removal, and grouped CSV round-trip. The workspace's `../image-links-browser-check.cjs` checks the editor, direct links with queries, unavailable images, saved links, every study mode, and backup/reload at phone, tablet, and desktop widths. Its HTTPS requests are intercepted and served with local test images.
 
 ## Read aloud
 

@@ -5,6 +5,14 @@
 .study-image-caption{display:block;font-size:12px;line-height:1.6;color:#94b9d3;margin-top:10px}
 .study-image-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:16px 0}
 .image-field-help{display:block;margin-top:8px;color:#8da6c3;font-size:11px;line-height:1.6;font-weight:400}
+.image-link-field{margin:14px 0 0}
+.image-link-label{margin:0}
+.image-link-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.image-link-row input{flex:1;min-width:0;width:100%;font-size:13px;padding:10px}
+.image-link-row .secondary{flex-shrink:0;min-height:40px}
+.image-preview-status{font-size:12px;color:#9ebbd1;line-height:1.6;margin:8px 0;overflow-wrap:anywhere}
+.image-preview-status:empty,#studyImageError:empty{display:none}
+#studyImageError{font-size:14px;color:#f0b59e;line-height:1.7}
 #studyImageDialog{width:min(1100px,96vw);padding:24px}
 #studyImageDialog .dialog-heading{align-items:flex-start}
 #studyImageDialog .dialog-heading h2{margin-bottom:12px}
@@ -17,6 +25,8 @@
 @media(max-width:900px){
   #studyImageDialog{padding:18px}
   .study-image-caption,.image-field-help{font-size:13px}
+  .image-link-row input{font-size:16px;min-height:44px}
+  .image-link-row .secondary{min-height:44px}
   .study-image-zoom{font-size:14px;min-height:44px}
   #study .flash-face .study-attachment img{max-height:55vh}
 }

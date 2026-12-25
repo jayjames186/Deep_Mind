@@ -3,7 +3,7 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const elements=new Map();
 const element=selector=>{if(!elements.has(selector))elements.set(selector,{addEventListener(){},value:'',hidden:false});return elements.get(selector);};
-const context=vm.createContext({document:{querySelector:element,addEventListener(){}},crypto:require('node:crypto').webcrypto,setTimeout,clearTimeout,console});
+const context=vm.createContext({document:{querySelector:element,addEventListener(){}},crypto:require('node:crypto').webcrypto,URL,setTimeout,clearTimeout,console});
 vm.runInContext(readFileSync(__dirname+'/app.js','utf8').replace(/init\(\);\s*$/,''),context);
 const run=code=>vm.runInContext(code,context);
 const json=code=>JSON.parse(JSON.stringify(run(code)));
@@ -22,7 +22,7 @@ assert.equal(imported[0].cards[0].frontImage,backup.sets[0].cards[0].frontImage)
 assert.notEqual(run('validateImported(backup)[0].id'),imported[0].id);
 context.invalid={...backup,sets:[{title:'Empty',cards:[{front:'',back:'Answer'}]}]};
 assert.throws(()=>run('validateImported(invalid)'));
-context.invalid={...backup,sets:[{title:'Bad image',cards:[{front:'Term',back:'Answer',backImage:'https://example.com/image.png'}]}]};
+context.invalid={...backup,sets:[{title:'Bad image',cards:[{front:'Term',back:'Answer',backImage:'javascript:alert(1)'}]}]};
 assert.throws(()=>run('validateImported(invalid)'));
 assert.throws(()=>run('validateImported({format:"brian-study",version:2,sets:[]})'));
 assert.deepEqual(json('shuffled([1,2,3,4]).sort()'),[1,2,3,4]);
