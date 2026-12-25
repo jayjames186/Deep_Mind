@@ -96,20 +96,22 @@ const careerHubSet = {
     ["Could you confirm your email address?","¿Me puede confirmar su correo electrónico?"],
     ["Is there anything else I can help you with?","¿Le puedo ayudar en algo más?"],
     ["Thank you for coming in. Have a great day!","Gracias por venir. ¡Que tenga un excelente día!"],
-  ].map(([front, back], index) => ({
-    front, back, frontImage: 'careerhub-art/' + String(index+1).padStart(2,'0') + '.webp', backImage: ''
-  }))
+  ].map(([front, back], index) => {
+    const image = 'careerhub-art/' + String(index+1).padStart(2,'0') + '.webp';
+    return {front, back, frontImage: image, backImage: image};
+  })
 };
 
-function addCareerHubImages(set) {
+function addCareerHubImages(set, alreadyIllustrated = false) {
   if (set.id !== careerHubSet.id && set.title !== careerHubSet.title) return set;
   const originals = new Map(careerHubSet.cards.map(card => [card.front, card.frontImage]));
   let changed = false;
   const cards = set.cards.map(card => {
-    const frontImage = originals.get(card.front.trim());
-    if (!frontImage || card.frontImage) return card;
+    // Don't restore a question image that someone removed after the original rollout.
+    const frontImage = card.frontImage || (!alreadyIllustrated && originals.get(card.front.trim()));
+    if (!frontImage || (card.frontImage && card.backImage)) return card;
     changed = true;
-    return {...card, frontImage};
+    return {...card, frontImage, backImage: card.backImage || frontImage};
   });
   return changed ? {...set, cards} : set;
 }
@@ -125,14 +127,15 @@ async function addCareerHubSet() {
   });
   let next = sets;
   const marker = store.get(key);
-  const imageKey = key + ':images-v1';
+  const originalImages = store.get(key + ':images-v1');
+  const imageKey = key + ':images-v2';
   const images = store.get(imageKey);
   images.onsuccess = () => {
     if (marker.result && images.result) return;
     const saved = store.get('sets');
     saved.onsuccess = () => {
       const current = saved.result || [];
-      next = images.result ? current : current.map(addCareerHubImages);
+      next = images.result ? current : current.map(set => addCareerHubImages(set, !!originalImages.result));
       const exists = next.some(s => s.id === careerHubSet.id ||
         (s.title === careerHubSet.title && setGroup(s) === careerHubSet.group));
       if (!marker.result && !exists) {

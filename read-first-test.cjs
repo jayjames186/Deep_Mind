@@ -22,7 +22,9 @@ function checkSpeech(text,lang,definition) {
   assert.equal(run('studyReadsDefinition()'),definition);
 }
 checkSpeech(original.cards[0].back,'es',true);
-assert.equal(run("studyAttachments(session.cards[0],'front').length"),0);
+assert.deepEqual(data("studyAttachments(session.cards[0],'front')"),[
+  {side:'front', image:original.cards[0].backImage, label:'Definition image'}
+]);
 run('session.flipped=true');
 checkSpeech(original.cards[0].front,'en',false);
 assert.deepEqual(data("studyAttachments(session.cards[0],'back')"),[

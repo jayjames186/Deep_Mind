@@ -38,12 +38,20 @@ function displayImage(card,side) {
   if (image || definitionSide(card,side) || !/^(?:\d{2}|drawing|modeling|blender|photoshop|max|principles|maya|harmony|krita|aftereffects|painter)-\d{2}$/.test(card.studioDiagram)) return image;
   return 'studio-art/'+card.studioDiagram+'.webp';
 }
-const face = (c, side) => `<div>${esc(c[side])}</div>${displayImage(c,side) ? `<img src="${esc(displayImage(c,side))}" alt="${definitionSide(c,side) ? 'Answer' : 'Question'} image" referrerpolicy="no-referrer">` : ''}`;
+const face = (c, side, image=displayImage(c,side)) => `<div>${esc(c[side])}</div>${image ? `<img src="${esc(image)}" alt="${definitionSide(c,side) ? 'Answer' : 'Question'} image" referrerpolicy="no-referrer">` : ''}`;
+function quizAnswerImage(card){
+  const image=displayImage(card,'back');
+  // Matching the prompt photo would give away a text answer.
+  return image && card.back.trim() && image===displayImage(card,'front') ? '' : image;
+}
 function studyAttachments(c,side){
   const images=[];
   for(const key of side==='back'?['front','back']:['front']){
     const image=displayImage(c,key);
-    if(image && image!==images[0]?.image)images.push({side:key,image,label:studyImageLabel(c,key)});
+    if(!image)continue;
+    // A shared photo should use the visible side's caption and zoom context.
+    if(image===images[0]?.image)images.pop();
+    images.push({side:key,image,label:studyImageLabel(c,key)});
   }
   return images;
 }
@@ -446,10 +454,10 @@ function renderStudy(){
   const heading=isGroup?`<div><p class="eyebrow">${q.mode==='quiz'?'GROUP TEST':'GROUP FLASHCARDS'}</p><h2>${esc(q.title)}</h2></div>`:`<h2>${q.mode==='quiz'?'Test your knowledge':'One card at a time.'}</h2>`;
   $('#study').innerHTML=`${back}<div class="study-top">${heading}<span>${q.index+1} / ${q.cards.length}</span></div>${isGroup?`<p class="group-card-source">From ${esc(c.sourceSetTitle)}</p>`:''}<div class="progress"><div style="width:${q.index/q.cards.length*100}%"></div></div>${typeof studySpeechControls==='function'?studySpeechControls():''}<${q.mode==='quiz'?'div':'button'} class="flashcard" ${q.mode==='quiz'?'':'data-action="flip" aria-label="Flip flashcard"'}><span class="face-label">${q.mode==='quiz'?'QUESTION':definitionSide(c,side)?'DEFINITION / ANSWER':'TERM / QUESTION'}</span><div class="flash-face">${studyFace(c,q.mode==='quiz'?'front':side)}</div>${q.mode==='quiz'?'':'<span class="flip-hint">Click to flip &middot; or press Space</span>'}</${q.mode==='quiz'?'div':'button'}>${studyImageActions(c,q.mode==='quiz'?'front':side)}${q.mode==='quiz'?'<div id="options" class="quiz-options"></div><p id="feedback" role="status" style="margin-top:18px"></p><div class="study-controls"><button class="primary" id="nextQuestion" data-action="next" hidden>Continue &rarr;</button></div>':`<div class="study-controls"><button class="secondary" data-action="previous" ${q.index===0?'disabled':''}>&larr; Previous</button><button class="secondary" data-action="flip">Flip card</button><button class="primary" data-action="next">${q.index===q.cards.length-1?'Finish':'Next &rarr;'}</button></div>`}`;
   if(q.mode==='quiz'){
-    const key=x=>JSON.stringify([x.back,displayImage(x,'back')]);
+    const key=x=>JSON.stringify([x.back,quizAnswerImage(x)]);
     const unique=[...new Map(q.cards.filter(x=>key(x)!==key(c)).map(x=>[key(x),x])).values()];
     q.options=shuffled([c,...shuffled(unique).slice(0,3)]);
-    $('#options').innerHTML=q.options.map((x,i)=>`<button class="quiz-option" data-option="${i}">${face(x,'back')}</button>`).join('');
+    $('#options').innerHTML=q.options.map((x,i)=>`<button class="quiz-option" data-option="${i}">${face(x,'back',quizAnswerImage(x))}</button>`).join('');
   }
   if(typeof readStudyText==='function')readStudyText();
 }
