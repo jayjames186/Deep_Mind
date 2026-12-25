@@ -137,6 +137,7 @@ function renderSelection(){
   const visible=visibleSets();
   $('#selectionCount').textContent=`${pickedSets.size} selected`;
   $('#moveSets').disabled=!pickedSets.size;
+  $('#deleteSets').disabled=!pickedSets.size;
   $('#clearSelection').hidden=!pickedSets.size;
   $('#selectVisible').checked=visible.length>0&&visible.every(s=>pickedSets.has(s.id));
   $('#selectVisible').indeterminate=pickedSets.size>0&&!$('#selectVisible').checked;
@@ -276,6 +277,39 @@ $('#sets').addEventListener('change',e=>{
 $('#selectVisible').addEventListener('change',e=>{for(const s of visibleSets())if(e.target.checked)pickedSets.add(s.id);else pickedSets.delete(s.id);renderSelection();});
 $('#clearSelection').onclick=()=>{pickedSets.clear();renderSelection();};
 $('#moveSets').onclick=movePickedSets;
+$('#deleteSets').onclick=async () => {
+  const ids = new Set(visibleSets().filter(set => pickedSets.has(set.id)).map(set => set.id));
+  if (!ids.size) return;
+  const selection = ids.size === 1 ? '1 selected study set' : `${ids.size} selected study sets`;
+  if (!confirm(`Permanently delete ${selection} and all their cards?`)) return;
+
+  $('#deleteSets').disabled = true;
+  try {
+    // Filter the latest saved library so changes from another tab survive.
+    const tx = db.transaction('library', 'readwrite');
+    const store = tx.objectStore('library');
+    const savedSets = store.get('sets');
+    const savedGroups = store.get('groups');
+    let remaining, removed;
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error);
+      savedSets.onsuccess = () => {
+        const current = savedSets.result || [];
+        remaining = current.filter(set => !ids.has(set.id));
+        removed = current.length - remaining.length;
+        if (removed) store.put(remaining, 'sets');
+      };
+    });
+    sets = remaining;
+    groups = libraryGroups(sets, savedGroups.result || []);
+    renderLibrary();
+    toast(`Deleted ${removed} study set${removed === 1 ? '' : 's'}.`);
+  } catch {
+    renderSelection();
+    toast('Could not delete the selected study sets. Please try again.');
+  }
+};
 function renderDetail(){const s=sets.find(s=>s.id===selected);if(!s)return renderLibrary();show('detail');$('#detail').innerHTML=`<button class="back-button" data-action="home">← Your library</button><div class="detail-heading"><div><p class="eyebrow">${s.cards.length} CARDS · ${esc(setGroup(s)||'Ungrouped')}</p><h1>${esc(s.title)}</h1><p>${esc(s.description)}</p></div><div class="actions"><button class="secondary" data-action="edit">Edit set</button><button class="secondary" data-action="export">Export CSV</button><button class="secondary danger" data-action="delete">Delete</button></div></div><div class="actions"><button class="primary" data-action="flash">Study flashcards →</button><button class="secondary" data-action="quiz">Take a quiz</button><label style="margin:0;font-weight:400"><input type="checkbox" id="shuffle"> Shuffle cards</label></div><div class="card-list">${s.cards.map(c=>`<div class="card-row"><div>${face(c,'front')}</div><div>${face(c,'back')}</div></div>`).join('')}</div>`;}
 function blank(){return {front:'',back:'',frontImage:'',backImage:''};}
 function openEditor(id){imageLinkDrafts=new WeakMap();editing=id||null;const s=sets.find(s=>s.id===id);draft=s?structuredClone(s.cards):[blank(),blank()];$('#setTitle').value=s?.title||'';$('#setDescription').value=s?.description||'';$('#setGroup').innerHTML=groupOptions(s?setGroup(s):activeGroup||'');$('#editorTitle').textContent=s?'Edit study set':'Create a study set';renderEditors();$('#editor').showModal();}
