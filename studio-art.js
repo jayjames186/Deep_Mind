@@ -215,26 +215,28 @@ const studioArtwork = (() => {
     "kk5rbp": ["maya-14", "o7zs9r"],
     "1o4qfjm": ["maya-15", "7ewje8"]
   };
+  const harmony = {
+    "10b4pqd": ["harmony-01", "i026ht"],
+    "yklyu7": ["harmony-02", "1j0fwv3"],
+    "1dcc3p4": ["harmony-03", "kww62q"],
+    "d4ma4h": ["harmony-04", "1dl3rbr"],
+    "1az9pgj": ["harmony-05", "130jlw3"],
+    "gydwom": ["harmony-06", "12vpq97"],
+    "101d1mk": ["harmony-07", "pzvm6x"],
+    "7fzwhk": ["harmony-08", "1ldtp5d"],
+    "c7k5t3": ["harmony-09", "1jo2nv"],
+    "1rtdtv": ["harmony-10", "p8b7nr"],
+    "19l3j4l": ["harmony-11", "oemmei"],
+    "dmdagv": ["harmony-12", "1a4m8v9"],
+    "gjhcw8": ["harmony-13", "13stdg2"],
+    "1f8vz2m": ["harmony-14", "s3217j"],
+    "24c3mc": ["harmony-15", "1whpx17"]
+  };
   const illustrations = {
     '01': drawings, '02': modeling, '03': blender, '04': photoshop,
-    '05': maxArt, '06': principles, '07': maya
+    '05': maxArt, '06': principles, '07': maya, '08': harmony
   };
   const diagrams = {
-    "10b4pqd": "08-01",
-    "yklyu7": "08-02",
-    "1dcc3p4": "08-03",
-    "d4ma4h": "08-04",
-    "1az9pgj": "08-05",
-    "gydwom": "08-06",
-    "101d1mk": "08-07",
-    "7fzwhk": "08-08",
-    "c7k5t3": "08-09",
-    "1rtdtv": "08-10",
-    "19l3j4l": "08-11",
-    "dmdagv": "08-12",
-    "gjhcw8": "08-13",
-    "1f8vz2m": "08-14",
-    "24c3mc": "08-15",
     "461ocn": "09-01",
     "1v7t8is": "09-02",
     "1jjx6az": "09-03",
