@@ -198,17 +198,28 @@ const studioArtwork = (() => {
     "1l9yckz": ["principles-19", "sqri3l"],
     "kghmpd": ["principles-20", "a55b4j"]
   };
-  const illustrations = {'01': drawings, '02': modeling, '03': blender, '04': photoshop, '05': maxArt, '06': principles};
+  const maya = {
+    "i3od90": ["maya-01", "t5771i"],
+    "1warjkn": ["maya-02", "8uulh"],
+    "1xkpr8r": ["maya-03", "195jlug"],
+    "6ib2hx": ["maya-04", "s4rjdm"],
+    "g0awza": ["maya-05", "oyqgg9"],
+    "p41ig9": ["maya-06", "mr6534"],
+    "1ifgeun": ["maya-07", "1qzk294"],
+    "1bhj9fi": ["maya-08", "1yerjib"],
+    "jgym64": ["maya-09", "qg730m"],
+    "14s8res": ["maya-10", "1fbk9jv"],
+    "c1lbf": ["maya-11", "r9jpv3"],
+    "iewaip": ["maya-12", "ij73rr"],
+    "44vwn6": ["maya-13", "1a5n79z"],
+    "kk5rbp": ["maya-14", "o7zs9r"],
+    "1o4qfjm": ["maya-15", "7ewje8"]
+  };
+  const illustrations = {
+    '01': drawings, '02': modeling, '03': blender, '04': photoshop,
+    '05': maxArt, '06': principles, '07': maya
+  };
   const diagrams = {
-    "i3od90": "07-01",
-    "1warjkn": "07-02",
-    "1xkpr8r": "07-03",
-    "6ib2hx": "07-04",
-    "g0awza": "07-05",
-    "1bhj9fi": "07-08",
-    "jgym64": "07-09",
-    "kk5rbp": "07-14",
-    "1o4qfjm": "07-15",
     "10b4pqd": "08-01",
     "yklyu7": "08-02",
     "1dcc3p4": "08-03",
