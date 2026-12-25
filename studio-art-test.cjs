@@ -24,8 +24,8 @@ assert.equal(art.cards({...set,group:'Other'}),set.cards);
 assert.equal(art.cards({...set,title:'03 Blender'})[1].studioDiagram,undefined);
 const manifest = fs.readFileSync(__dirname+'/studio-art.js','utf8');
 const ids = [...manifest.matchAll(/"([0-9]{2}-[0-9]{2})"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,125);
-for(const prefix of ['drawing','modeling']){
+assert.equal(new Set(ids).size,112);
+for(const prefix of ['drawing','modeling','blender']){
   const illustrations = [...manifest.matchAll(new RegExp('"('+prefix+'-[0-9]{2})"','g'))].map(m=>m[1]);
   assert.deepEqual(illustrations,Array.from({length:30},(_,i)=>prefix+'-'+String(i+1).padStart(2,'0')));
   ids.push(...illustrations);
@@ -39,6 +39,15 @@ assert.equal(modelCards[1].studioDiagram,'modeling-03');
 assert.equal(modelCards[2],modelSet.cards[2]);
 assert.equal(modelCards[3],blank);
 assert.equal(art.cards({...modelSet,title:set.title})[0],boot);
+const mouse = {front:'How do you orbit, pan and zoom in Blender with a three-button mouse?'};
+const oldMouse = 'data:image/webp;base64,'+fs.readFileSync(__dirname+'/studio-art/03-02.webp').toString('base64');
+const blenderSet = {...set,title:'03 Blender',cards:[mouse,{...mouse,frontImage:oldMouse},{...mouse,frontImage:custom.frontImage},boot]};
+const blenderCards = art.cards(blenderSet);
+assert.equal(blenderCards[0].studioDiagram,'blender-02');
+assert.equal(blenderCards[1].studioDiagram,'blender-02');
+assert.equal(blenderCards[2],blenderSet.cards[2]);
+assert.equal(blenderCards[3],boot);
+assert.equal(art.cards({...blenderSet,title:modelSet.title})[0],mouse);
 for(let i=1;i<=11;i++) ids.push(String(i).padStart(2,'0'));
 for(const id of ids)assert.equal(fs.readFileSync(__dirname+'/studio-art/'+id+'.webp').toString('ascii',8,12),'WEBP');
 console.log('Animation Studio artwork passed');
