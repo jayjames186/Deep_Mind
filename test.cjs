@@ -51,6 +51,30 @@ console.log('Passed: full CSV round-trip with images, multiple sets with identic
   await run('addSpanishPhraseSet()');
   assert.equal(memory.get('sets').length,1);
   assert.equal(memory.get('sets')[0].title,'Edited set');
-  assert.equal(json("validateImported(importDelimited(setsToCsv([spanishPhraseSet]),'Spanish.csv'))")[0].cards.length,36);
+  const spanish=json('spanishPhraseSet');
+  assert.equal(new Set(spanish.cards.map(c=>c.frontImage)).size,36);
+  for(const card of spanish.cards){
+    assert.match(card.frontImage,/^spanish-art\/\d{2}\.webp$/);
+    assert.equal(readFileSync(__dirname+'/'+card.frontImage).toString('ascii',8,12),'WEBP');
+  }
+  assert.deepEqual(json("validateImported(importDelimited(setsToCsv([spanishPhraseSet]),'Spanish.csv'))")[0].cards,spanish.cards);
+  assert.equal(run("safeImage('spanish-art/../01.webp')"),'');
+  assert.equal(run("safeImage('spanish-art/37.webp')"),'');
+  const old={...spanish,group:'Spanish',cards:spanish.cards.map(c=>({...c,frontImage:''})).reverse()};
+  old.cards[0].frontImage='https://example.com/custom.jpg';
+  old.cards[1].backImage='https://example.com/answer.jpg';
+  old.cards[2].front='Edited phrase';
+  memory.set('sets',[old]);
+  memory.delete('seed:spanish-phrases-art-v1');
+  await run('addSpanishPhraseSet()');
+  const updated=memory.get('sets')[0];
+  assert.equal(updated.group,'Spanish');
+  assert.deepEqual(updated.cards[0],old.cards[0]);
+  assert.equal(updated.cards[1].backImage,old.cards[1].backImage);
+  assert.equal(updated.cards[1].frontImage,'spanish-art/35.webp');
+  assert.equal(updated.cards[2].frontImage,'');
+  updated.cards[1].frontImage='';
+  await run('addSpanishPhraseSet()');
+  assert.equal(memory.get('sets')[0].cards[1].frontImage,'');
   console.log('Passed: Spanish set migration preserves existing data, adds once, respects deletion, and exports/imports all 36 cards.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

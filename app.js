@@ -4,6 +4,7 @@ const uid = () => crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Mat
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function safeImage(value){
   if(typeof value!=='string')return '';
+  if(/^spanish-art\/(?:0[1-9]|[12]\d|3[0-6])\.webp$/.test(value))return value;
   if(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(value))return value;
   const text=value.trim();
   if(!/^https:\/\//i.test(text)||/[\u0000-\u001f\u007f]/.test(text))return '';
@@ -406,228 +407,255 @@ const spanishPhraseSet = {
     {
       "front": "Hola, ¿qué tal?",
       "back": "Hi, how’s it going?",
-      "frontImage": "",
+      "frontImage": "spanish-art/01.webp",
       "backImage": ""
     },
     {
       "front": "Buenos días.",
       "back": "Good morning.",
-      "frontImage": "",
+      "frontImage": "spanish-art/02.webp",
       "backImage": ""
     },
     {
       "front": "Buenas tardes.",
       "back": "Good afternoon.",
-      "frontImage": "",
+      "frontImage": "spanish-art/03.webp",
       "backImage": ""
     },
     {
       "front": "Buenas noches.",
       "back": "Good evening / Good night.",
-      "frontImage": "",
+      "frontImage": "spanish-art/04.webp",
       "backImage": ""
     },
     {
       "front": "¿Cómo estás?",
       "back": "How are you? (informal, one person)",
-      "frontImage": "",
+      "frontImage": "spanish-art/05.webp",
       "backImage": ""
     },
     {
       "front": "Muy bien, gracias. ¿Y tú?",
       "back": "Very well, thank you. And you? (informal)",
-      "frontImage": "",
+      "frontImage": "spanish-art/06.webp",
       "backImage": ""
     },
     {
       "front": "Mucho gusto.",
       "back": "Nice to meet you.",
-      "frontImage": "",
+      "frontImage": "spanish-art/07.webp",
       "backImage": ""
     },
     {
       "front": "Me llamo…",
       "back": "My name is…",
-      "frontImage": "",
+      "frontImage": "spanish-art/08.webp",
       "backImage": ""
     },
     {
       "front": "¿Cómo te llamas?",
       "back": "What’s your name? (informal)",
-      "frontImage": "",
+      "frontImage": "spanish-art/09.webp",
       "backImage": ""
     },
     {
       "front": "Hasta luego.",
       "back": "See you later.",
-      "frontImage": "",
+      "frontImage": "spanish-art/10.webp",
       "backImage": ""
     },
     {
       "front": "Nos vemos mañana.",
       "back": "See you tomorrow.",
-      "frontImage": "",
+      "frontImage": "spanish-art/11.webp",
       "backImage": ""
     },
     {
       "front": "Por favor.",
       "back": "Please.",
-      "frontImage": "",
+      "frontImage": "spanish-art/12.webp",
       "backImage": ""
     },
     {
       "front": "Muchas gracias.",
       "back": "Thank you very much.",
-      "frontImage": "",
+      "frontImage": "spanish-art/13.webp",
       "backImage": ""
     },
     {
       "front": "De nada.",
       "back": "You’re welcome.",
-      "frontImage": "",
+      "frontImage": "spanish-art/14.webp",
       "backImage": ""
     },
     {
       "front": "Con permiso.",
       "back": "Excuse me. (when passing by or asking to get through)",
-      "frontImage": "",
+      "frontImage": "spanish-art/15.webp",
       "backImage": ""
     },
     {
       "front": "Lo siento.",
       "back": "I’m sorry.",
-      "frontImage": "",
+      "frontImage": "spanish-art/16.webp",
       "backImage": ""
     },
     {
       "front": "No pasa nada.",
       "back": "It’s okay / No problem.",
-      "frontImage": "",
+      "frontImage": "spanish-art/17.webp",
       "backImage": ""
     },
     {
       "front": "No entiendo.",
       "back": "I don’t understand.",
-      "frontImage": "",
+      "frontImage": "spanish-art/18.webp",
       "backImage": ""
     },
     {
       "front": "¿Puedes repetirlo, por favor?",
       "back": "Can you repeat that, please? (informal)",
-      "frontImage": "",
+      "frontImage": "spanish-art/19.webp",
       "backImage": ""
     },
     {
       "front": "Más despacio, por favor.",
       "back": "More slowly, please.",
-      "frontImage": "",
+      "frontImage": "spanish-art/20.webp",
       "backImage": ""
     },
     {
       "front": "¿Habla inglés?",
       "back": "Do you speak English? (formal, one person)",
-      "frontImage": "",
+      "frontImage": "spanish-art/21.webp",
       "backImage": ""
     },
     {
       "front": "Estoy aprendiendo español.",
       "back": "I’m learning Spanish.",
-      "frontImage": "",
+      "frontImage": "spanish-art/22.webp",
       "backImage": ""
     },
     {
       "front": "¿Qué significa esta palabra?",
       "back": "What does this word mean?",
-      "frontImage": "",
+      "frontImage": "spanish-art/23.webp",
       "backImage": ""
     },
     {
       "front": "¿Dónde está el baño?",
       "back": "Where is the bathroom?",
-      "frontImage": "",
+      "frontImage": "spanish-art/24.webp",
       "backImage": ""
     },
     {
       "front": "¿Cuánto cuesta?",
       "back": "How much does it cost?",
-      "frontImage": "",
+      "frontImage": "spanish-art/25.webp",
       "backImage": ""
     },
     {
       "front": "Quisiera un café, por favor.",
       "back": "I would like a coffee, please.",
-      "frontImage": "",
+      "frontImage": "spanish-art/26.webp",
       "backImage": ""
     },
     {
       "front": "La cuenta, por favor.",
       "back": "The bill, please.",
-      "frontImage": "",
+      "frontImage": "spanish-art/27.webp",
       "backImage": ""
     },
     {
       "front": "¿Puedo pagar con tarjeta?",
       "back": "Can I pay by card?",
-      "frontImage": "",
+      "frontImage": "spanish-art/28.webp",
       "backImage": ""
     },
     {
       "front": "¿Me puede ayudar, por favor?",
       "back": "Can you help me, please? (formal)",
-      "frontImage": "",
+      "frontImage": "spanish-art/29.webp",
       "backImage": ""
     },
     {
       "front": "Estoy buscando esta dirección.",
       "back": "I’m looking for this address.",
-      "frontImage": "",
+      "frontImage": "spanish-art/30.webp",
       "backImage": ""
     },
     {
       "front": "Tengo hambre.",
       "back": "I’m hungry.",
-      "frontImage": "",
+      "frontImage": "spanish-art/31.webp",
       "backImage": ""
     },
     {
       "front": "Tengo sed.",
       "back": "I’m thirsty.",
-      "frontImage": "",
+      "frontImage": "spanish-art/32.webp",
       "backImage": ""
     },
     {
       "front": "¿Qué hora es?",
       "back": "What time is it?",
-      "frontImage": "",
+      "frontImage": "spanish-art/33.webp",
       "backImage": ""
     },
     {
       "front": "Estoy de acuerdo.",
       "back": "I agree.",
-      "frontImage": "",
+      "frontImage": "spanish-art/34.webp",
       "backImage": ""
     },
     {
       "front": "No estoy seguro / segura.",
       "back": "I’m not sure. (seguro: masculine speaker; segura: feminine speaker)",
-      "frontImage": "",
+      "frontImage": "spanish-art/35.webp",
       "backImage": ""
     },
     {
       "front": "Que tengas un buen día.",
       "back": "Have a good day. (informal, one person)",
-      "frontImage": "",
+      "frontImage": "spanish-art/36.webp",
       "backImage": ""
     }
   ]
 };
+function illustrateSpanishSet(set){
+  if(set.id!==spanishPhraseSet.id && set.title!==spanishPhraseSet.title)return set;
+  const images=new Map(spanishPhraseSet.cards.map(c=>[c.front,c.frontImage]));
+  let changed=false;
+  const cards=set.cards.map(card=>{
+    const frontImage=images.get(card.front.trim());
+    if(card.frontImage || !frontImage)return card;
+    changed=true;
+    return {...card,frontImage};
+  });
+  return changed?{...set,cards}:set;
+}
 async function addSpanishPhraseSet(){
   // Save the migration marker and library together. User edits and deletions survive reloads.
   const tx=db.transaction('library','readwrite'), store=tx.objectStore('library');
   const done=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});
   let next=sets;
   const marker=store.get('seed:spanish-phrases-v1');
-  marker.onsuccess=()=>{if(!marker.result){const saved=store.get('sets');saved.onsuccess=()=>{const current=saved.result||[];next=current.some(s=>s.id===spanishPhraseSet.id)?current:[...current,{...spanishPhraseSet,updatedAt:Date.now()}];store.put(next,'sets');store.put(true,'seed:spanish-phrases-v1');};}};
+  const artKey='seed:spanish-phrases-art-v1';
+  const artwork=store.get(artKey);
+  artwork.onsuccess=()=>{
+    if(marker.result && artwork.result)return;
+    const saved=store.get('sets');
+    saved.onsuccess=()=>{
+      const current=saved.result||[];
+      next=artwork.result?current:current.map(illustrateSpanishSet);
+      if(!marker.result && !current.some(s=>s.id===spanishPhraseSet.id)){
+        next=[...next,{...spanishPhraseSet,updatedAt:Date.now()}];
+      }
+      if(next.length!==current.length || next.some((s,i)=>s!==current[i]))store.put(next,'sets');
+      if(!marker.result)store.put(true,'seed:spanish-phrases-v1');
+      if(!artwork.result)store.put(true,artKey);
+    };
+  };
   await done;sets=next;
 }
 // Only an explicit Animation update link modifies a library. A regular reload
