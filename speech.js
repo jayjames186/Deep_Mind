@@ -11,6 +11,7 @@ let speechPreferences = loadSpeechPreferences();
 const speechEngine = typeof window !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null;
 const speechSupported = !!speechEngine && typeof speechEngine.speak === 'function' && typeof speechEngine.getVoices === 'function';
 let speechVoices = [], speechUtterance = null, speechPending = null, speechWaitTimer;
+let phraseAudio = null;
 function speechVoiceId(voice) {return JSON.stringify([voice.voiceURI || voice.name, voice.lang, voice.name]);}
 function speechVoiceGender(voice) {
   // The Web Speech API has no gender field. Only use explicit labels and known Windows voices.
@@ -22,8 +23,11 @@ function speechVoiceGender(voice) {
 function matchingSpeechVoices() {
   return speechVoices.filter(voice => speechPreferences.gender === 'default' || speechVoiceGender(voice) === speechPreferences.gender);
 }
-function selectedSpeechVoice() {
-  const choices = matchingSpeechVoices();
+function selectedSpeechVoice(language = '') {
+  const matches = voice => !language || voice.lang.toLowerCase().split(/[-_]/)[0] === language;
+  let choices = matchingSpeechVoices().filter(matches);
+  // Some Spanish voices have no gender label. Language takes priority on bilingual cards.
+  if (language && !choices.length) choices = speechVoices.filter(matches);
   const saved = choices.find(voice => speechVoiceId(voice) === speechPreferences.voice);
   if (saved) return saved;
   const lang = (typeof navigator !== 'undefined' && navigator.language || 'en-US').toLowerCase();
@@ -36,16 +40,44 @@ function speechStatus(target, message, speaking = false) {
   if (stop) stop.disabled = !speaking;
 }
 function stopReadAloud() {
+  if (phraseAudio) {
+    phraseAudio.pause();
+    phraseAudio = null;
+  }
   const wasActive = speechUtterance || speechPending;
   speechUtterance = null; speechPending = null; clearTimeout(speechWaitTimer);
   if (speechSupported && wasActive) {try {speechEngine.cancel();} catch {}}
   speechStatus('study', ''); speechStatus('preview', '');
 }
-function speakReadAloud(text, target = 'study') {
+function spanishRecording(text) {
+  if (typeof spanishPhraseSet === 'undefined') return '';
+  // Match the original term, never the current position in a shuffled or edited deck.
+  const index = spanishPhraseSet.cards.findIndex(card => card.front === text.trim());
+  return index < 0 ? '' : 'spanish-audio/' + String(index + 1).padStart(2, '0') + '.mp3';
+}
+function playSpanishRecording(src) {
+  const clip = new window.Audio(src);
+  phraseAudio = clip;
+  const finish = message => {
+    if (phraseAudio !== clip) return;
+    phraseAudio = null;
+    speechStatus('study', message);
+  };
+  clip.onended = () => finish('Finished reading.');
+  clip.onerror = () => finish('Spanish audio unavailable. Check your connection and try again.');
+  speechStatus('study', 'Reading in Spanish…', true);
+  clip.play().catch(error => finish(error.name === 'NotAllowedError'
+    ? 'Press the read button to start Spanish audio.'
+    : 'Could not play Spanish audio. Try reading again.'));
+}
+function speakReadAloud(text, target = 'study', language = '') {
   stopReadAloud();
   if (!speechSupported || !text.trim() || document.hidden) return;
+  const recording = language === 'es' && typeof window.Audio === 'function' && spanishRecording(text);
+  const voice = selectedSpeechVoice(language);
+  if (!voice && recording) return playSpanishRecording(recording);
   if (!speechVoices.length) {
-    const pending = {text, target}; speechPending = pending;
+    const pending = {text, target, language}; speechPending = pending;
     speechStatus(target, 'Loading Chrome voices…', true);
     speechWaitTimer = setTimeout(() => {
       if (speechPending !== pending) return;
@@ -54,10 +86,18 @@ function speakReadAloud(text, target = 'study') {
     }, 5000);
     return;
   }
-  const voice = selectedSpeechVoice();
+  if (!voice && language) {
+    const name = language === 'es' ? 'Spanish' : 'English';
+    speechStatus(target, `No ${name} voice found. Add a voice for ${name} on your device, then try again.`);
+    return;
+  }
   if (!voice) {speechStatus(target, `No ${speechPreferences.gender} voice is available. Choose another voice in Settings.`); return;}
-  const utterance = new window.SpeechSynthesisUtterance(text);
-  utterance.voice = voice; utterance.lang = voice.lang;
+  // The slash separates two gendered forms. Say each complete phrase.
+  const spoken = language === 'es' && text.trim() === 'No estoy seguro / segura.'
+    ? 'No estoy seguro. No estoy segura.' : text;
+  const utterance = new window.SpeechSynthesisUtterance(spoken);
+  utterance.voice = voice; utterance.lang = voice.lang.replaceAll('_','-');
+  if (language === 'es') utterance.rate = 0.9;
   speechUtterance = utterance;
   speechStatus(target, target === 'preview' ? 'Playing voice preview…' : 'Reading…', true);
   utterance.onend = () => {
@@ -67,10 +107,24 @@ function speakReadAloud(text, target = 'study') {
   utterance.onerror = event => {
     if (speechUtterance !== utterance) return;
     speechUtterance = null;
+    if (recording && !['canceled','interrupted'].includes(event.error)) return playSpanishRecording(recording);
     speechStatus(target, event.error === 'not-allowed' ? 'Press the read or preview button to start Chrome reading.' : 'Chrome could not read this text. Try another voice in Settings.');
   };
   try {speechEngine.speak(utterance);}
-  catch {speechUtterance = null; speechStatus(target, 'Chrome could not start reading. Try another voice in Settings.');}
+  catch {
+    speechUtterance = null;
+    if (recording) return playSpanishRecording(recording);
+    speechStatus(target, 'Chrome could not start reading. Try another voice in Settings.');
+  }
+}
+function studySpeechLanguage() {
+  const card = session.cards[session.index];
+  const id = card?.sourceSetId || session.setId;
+  const title = card?.sourceSetTitle || session.title;
+  const spanish = title === 'A little everyday Spanish' ||
+    (typeof spanishPhraseSet !== 'undefined' && (id === spanishPhraseSet.id || title === spanishPhraseSet.title));
+  if (!spanish) return '';
+  return session.mode === 'flash' && session.flipped ? 'en' : 'es';
 }
 function studySpeechText() {
   const side = session.mode === 'flash' && session.flipped ? 'back' : 'front';
@@ -85,7 +139,8 @@ function studySpeechControls() {
 function readStudyText() {
   if (!speechPreferences.enabled || !speechSupported || $('#study').hidden) return;
   const text = studySpeechText();
-  if (typeof text === 'string' && text.trim()) speakReadAloud(text);
+  if (typeof text !== 'string' || !text.trim()) return;
+  speakReadAloud(text, 'study', studySpeechLanguage());
 }
 function refreshSpeechVoices() {
   if (!speechSupported) {refreshSpeechSettings(); return;}
@@ -94,11 +149,11 @@ function refreshSpeechVoices() {
   refreshSpeechSettings();
   if (speechVoices.length && speechPending) {
     const pending = speechPending;
-    speakReadAloud(pending.text, pending.target);
+    speakReadAloud(pending.text, pending.target, pending.language);
   }
 }
 function speechSettingsMarkup() {
-  return `<section class="settings-panel speech-settings" aria-labelledby="speechSettingsTitle"><div class="settings-title"><div><h2 id="speechSettingsTitle">Read aloud</h2><p>Let Chrome read flashcard terms, definitions, and quiz questions aloud as you study.</p></div></div><label class="speech-toggle"><input type="checkbox" id="speechEnabled" ${speechPreferences.enabled ? 'checked' : ''} ${speechSupported ? '' : 'disabled'}><span>Read flashcard terms, definitions, and quiz questions aloud</span></label><p class="speech-settings-help">Definitions are read when you flip a flashcard. Quiz answer choices stay silent. You can replay either side or stop reading at any time.</p><div class="speech-voice-fields"><label for="speechGender">Voice gender<select id="speechGender" ${speechSupported ? '' : 'disabled'}><option value="default">Browser default / all voices</option><option value="female">Female</option><option value="male">Male</option></select></label><label for="speechVoice">Voice<select id="speechVoice" aria-describedby="speechVoiceHelp"></select></label></div><p id="speechVoiceHelp" class="speech-settings-help" role="status"></p><div class="speech-preview-actions"><button type="button" class="secondary" id="previewSpeech">Preview voice</button><button type="button" class="text-button" id="stopSpeechPreview" disabled>Stop preview</button></div><p id="speechPreviewStatus" role="status" aria-live="polite"></p><p id="speechSaveStatus" role="status">Your read-aloud preferences save automatically in this browser.</p></section>`;
+  return `<section class="settings-panel speech-settings" aria-labelledby="speechSettingsTitle"><div class="settings-title"><div><h2 id="speechSettingsTitle">Read aloud</h2><p>Let Chrome read flashcard terms, definitions, and quiz questions aloud as you study.</p></div></div><label class="speech-toggle"><input type="checkbox" id="speechEnabled" ${speechPreferences.enabled ? 'checked' : ''} ${speechSupported ? '' : 'disabled'}><span>Read flashcard terms, definitions, and quiz questions aloud</span></label><p class="speech-settings-help">The Spanish practice sets switch from Spanish on the front to English on the back. Quiz answer choices stay silent. You can replay either side or stop reading at any time.</p><div class="speech-voice-fields"><label for="speechGender">Voice gender<select id="speechGender" ${speechSupported ? '' : 'disabled'}><option value="default">Browser default / all voices</option><option value="female">Female</option><option value="male">Male</option></select></label><label for="speechVoice">Voice<select id="speechVoice" aria-describedby="speechVoiceHelp"></select></label></div><p id="speechVoiceHelp" class="speech-settings-help" role="status"></p><div class="speech-preview-actions"><button type="button" class="secondary" id="previewSpeech">Preview voice</button><button type="button" class="text-button" id="stopSpeechPreview" disabled>Stop preview</button></div><p id="speechPreviewStatus" role="status" aria-live="polite"></p><p id="speechSaveStatus" role="status">Your read-aloud preferences save automatically in this browser.</p></section>`;
 }
 function refreshSpeechSettings() {
   if (!$('#speechVoice')) return;

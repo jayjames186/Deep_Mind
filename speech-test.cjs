@@ -62,6 +62,52 @@ const timeout = harness({voices:[],stored:JSON.stringify({enabled:true})});timeo
 assert.equal(timeout.run('speechPending'),null);assert.ok(timeout.nodes.get('#speechStudyStatus').textContent.includes('No voices'));
 const missing = harness({voices:[female],stored:JSON.stringify({enabled:true,gender:'male'})});missing.run('readStudyText()');
 assert.equal(missing.speakers.length,0);assert.ok(missing.nodes.get('#speechVoiceHelp').textContent.includes('No male voice'));
+const deck=JSON.parse(fs.readFileSync(__dirname+'/app.js','utf8').match(/const spanishPhraseSet = (\{[\s\S]+?\n\});/)[1]);
+const mx={name:'Spanish',voiceURI:'mexico',lang:'es-MX',localService:true};
+const es={name:'Spanish Spain',voiceURI:'spain',lang:'es-ES',localService:true};
+const bilingual=harness({voices:[male,mx,es],stored:JSON.stringify({enabled:true,gender:'male'})});
+bilingual.ctx.spanishPhraseSet=deck;
+Object.assign(bilingual.ctx.session,{setId:deck.id,title:'Renamed',cards:deck.cards});
+bilingual.run('readStudyText()');
+assert.equal(bilingual.speakers.at(-1).lang,'es-MX');
+assert.equal(bilingual.speakers.at(-1).rate,0.9);
+assert.equal(bilingual.speakers.at(-1).text,'Hola, ¿qué tal?');
+bilingual.run("saveSpeechPreferences({gender:'default',voice:speechVoiceId(speechVoices[2])});readStudyText()");
+assert.equal(bilingual.speakers.at(-1).voice,es);
+bilingual.run('session.flipped=true;readStudyText()');
+assert.equal(bilingual.speakers.at(-1).voice,male);
+assert.equal(bilingual.speakers.at(-1).text,deck.cards[0].back);
+bilingual.run("session.mode='quiz';session.index=34;readStudyText()");
+assert.equal(bilingual.speakers.at(-1).text,'No estoy seguro. No estoy segura.');
+assert.equal(bilingual.speakers.at(-1).voice,es);
+bilingual.ctx.session={mode:'quiz',index:0,title:'Mixed group',cards:[{...deck.cards[3],sourceSetTitle:deck.title}]};
+bilingual.run('readStudyText()');
+assert.equal(bilingual.speakers.at(-1).voice,es);
+const clips=[];
+bilingual.ctx.window.Audio=class {
+  constructor(src){this.src=src;clips.push(this)}
+  play(){return Promise.resolve()}
+  pause(){this.paused=true}
+};
+bilingual.run('readStudyText()');
+bilingual.speakers.at(-1).onerror({error:'network'});
+assert.equal(clips[0].src,'spanish-audio/04.mp3');
+bilingual.engine.voices=[male];bilingual.events.get('voiceschanged')();
+bilingual.run('readStudyText()');assert.equal(clips[0].paused,true);
+clips[0].onended();
+assert.equal(bilingual.nodes.get('#stopStudySpeech').disabled,false);
+bilingual.run('stopReadAloud()');assert.equal(clips[1].paused,true);
+for(const [i,c] of deck.cards.entries()){
+  const file=bilingual.run('spanishRecording(spanishPhraseSet.cards['+i+'].front)');
+  assert.equal(file,'spanish-audio/'+String(i+1).padStart(2,'0')+'.mp3');
+  assert.ok(fs.statSync(__dirname+'/'+file).size>1000);
+}
+bilingual.run("session.cards[0].front='Una frase nueva.';readStudyText()");
+assert.equal(clips.length,2);assert.match(bilingual.nodes.get('#speechStudyStatus').textContent,/Spanish/);
+const delayed=harness({voices:[],stored:JSON.stringify({enabled:true})});
+delayed.ctx.spanishPhraseSet=deck;delayed.ctx.session.title=deck.title;
+delayed.run('readStudyText()');delayed.engine.voices=[male,mx];delayed.events.get('voiceschanged')();
+assert.equal(delayed.speakers.at(-1).voice,mx);
 const unsupported = harness({unsupported:true});unsupported.run('bindSpeechSettings();readStudyText()');assert.equal(unsupported.run('studySpeechControls()'),'');
 assert.ok(unsupported.nodes.get('#speechVoiceHelp').textContent.includes('unavailable'));
 const corrupt = harness({stored:'not JSON'});assert.equal(corrupt.run('speechPreferences.enabled'),false);
