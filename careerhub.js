@@ -96,8 +96,23 @@ const careerHubSet = {
     ["Could you confirm your email address?","¿Me puede confirmar su correo electrónico?"],
     ["Is there anything else I can help you with?","¿Le puedo ayudar en algo más?"],
     ["Thank you for coming in. Have a great day!","Gracias por venir. ¡Que tenga un excelente día!"],
-  ].map(([front, back]) => ({front, back, frontImage: '', backImage: ''}))
+  ].map(([front, back], index) => ({
+    front, back, frontImage: 'careerhub-art/' + String(index+1).padStart(2,'0') + '.webp', backImage: ''
+  }))
 };
+
+function addCareerHubImages(set) {
+  if (set.id !== careerHubSet.id && set.title !== careerHubSet.title) return set;
+  const originals = new Map(careerHubSet.cards.map(card => [card.front, card.frontImage]));
+  let changed = false;
+  const cards = set.cards.map(card => {
+    const frontImage = originals.get(card.front.trim());
+    if (!frontImage || card.frontImage) return card;
+    changed = true;
+    return {...card, frontImage};
+  });
+  return changed ? {...set, cards} : set;
+}
 
 async function addCareerHubSet() {
   // A single transaction keeps simultaneous tabs and later deletions from duplicating the deck.
@@ -110,18 +125,22 @@ async function addCareerHubSet() {
   });
   let next = sets;
   const marker = store.get(key);
-  marker.onsuccess = () => {
-    if (marker.result) return;
+  const imageKey = key + ':images-v1';
+  const images = store.get(imageKey);
+  images.onsuccess = () => {
+    if (marker.result && images.result) return;
     const saved = store.get('sets');
     saved.onsuccess = () => {
-      next = saved.result || [];
+      const current = saved.result || [];
+      next = images.result ? current : current.map(addCareerHubImages);
       const exists = next.some(s => s.id === careerHubSet.id ||
         (s.title === careerHubSet.title && setGroup(s) === careerHubSet.group));
-      if (!exists) {
+      if (!marker.result && !exists) {
         next = [...next, {...careerHubSet, updatedAt: Date.now()}];
-        store.put(next, 'sets');
       }
-      store.put(true, key);
+      if (next.some((set,i) => set !== current[i])) store.put(next, 'sets');
+      if (!marker.result) store.put(true, key);
+      if (!images.result) store.put(true, imageKey);
     };
   };
   await done;

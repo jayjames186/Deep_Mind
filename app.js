@@ -5,6 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 function safeImage(value){
   if(typeof value!=='string')return '';
   if(/^spanish-art\/(?:0[1-9]|[12]\d|3[0-6])\.webp$/.test(value))return value;
+  if(/^careerhub-art\/(?:0[1-9]|[1-6]\d|7[0-2])\.webp$/.test(value))return value;
   if(/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(value))return value;
   const text=value.trim();
   if(!/^https:\/\//i.test(text)||/[\u0000-\u001f\u007f]/.test(text))return '';
