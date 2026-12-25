@@ -14,7 +14,7 @@ const studioArtwork = (() => {
     "10 After Effects",
     "11 Substance 3D Painter"
   ]);
-  // Each drawing pairs its new filename with a fingerprint of the original
+  // Each illustration pairs its filename with a fingerprint of the original
   // embedded WebP. Only substitute those defaults or fill a blank image.
   const drawings = {
     "1xoxk43": ["drawing-01", "yyq6tn"],
@@ -48,18 +48,40 @@ const studioArtwork = (() => {
     "am1n9d": ["drawing-29", "inrs0j"],
     "wtv8td": ["drawing-30", "gqolt5"]
   };
+  const modeling = {
+    "6gw6q": ["modeling-01", "on31ng"],
+    "1izssww": ["modeling-02", "3d9vkz"],
+    "1n021z1": ["modeling-03", "19b2g"],
+    "o0x9j5": ["modeling-04", "ffyq86"],
+    "tjvntn": ["modeling-05", "1lqtlwe"],
+    "1kp38fs": ["modeling-06", "iftvqg"],
+    "1u31l7x": ["modeling-07", "1j80i5x"],
+    "y403t8": ["modeling-08", "c0we77"],
+    "x59utn": ["modeling-09", "72gn4n"],
+    "1e1zw9r": ["modeling-10", "19r1u55"],
+    "1n2xxfv": ["modeling-11", "824ikz"],
+    "33la1k": ["modeling-12", "6tt7do"],
+    "99m9h5": ["modeling-13", "1cptdpb"],
+    "7gj01g": ["modeling-14", "1njzmif"],
+    "1v4542": ["modeling-15", "tvr55u"],
+    "w3gm2i": ["modeling-16", "1rlomzk"],
+    "13ln7pk": ["modeling-17", "17cg93g"],
+    "all6y3": ["modeling-18", "jxgltk"],
+    "9tdp99": ["modeling-19", "1wfqyx0"],
+    "6xkw2z": ["modeling-20", "1cvz09u"],
+    "8womx2": ["modeling-21", "k6ffvv"],
+    "15gg7zu": ["modeling-22", "44ueeq"],
+    "1qfh4cv": ["modeling-23", "156mbrn"],
+    "lduw2o": ["modeling-24", "11au5gj"],
+    "18eof42": ["modeling-25", "n5aigg"],
+    "49bxmj": ["modeling-26", "1391iad"],
+    "3q77pv": ["modeling-27", "1vxsvjp"],
+    "16lp7hk": ["modeling-28", "1ff5mit"],
+    "4n40lo": ["modeling-29", "z7gqa5"],
+    "5afztn": ["modeling-30", "igqp68"]
+  };
+  const illustrations = {'01': drawings, '02': modeling};
   const diagrams = {
-    "1n021z1": "02-03",
-    "o0x9j5": "02-04",
-    "tjvntn": "02-05",
-    "1kp38fs": "02-06",
-    "y403t8": "02-08",
-    "1e1zw9r": "02-10",
-    "99m9h5": "02-13",
-    "13ln7pk": "02-17",
-    "all6y3": "02-18",
-    "9tdp99": "02-19",
-    "6xkw2z": "02-20",
     "14xbjiv": "03-02",
     "y08e95": "03-05",
     "tcn8ti": "03-07",
@@ -197,11 +219,12 @@ const studioArtwork = (() => {
   function cards(set) {
     const number = topic(set);
     if (!number) return set.cards;
+    const collection = illustrations[number];
     return set.cards.map(card => {
       if (!card.front) return card;
       const key = fingerprint(card.front.trim());
-      if (number === '01') {
-        const entry = drawings[key];
+      if (collection) {
+        const entry = collection[key];
         if (!entry) return card;
         const [id, legacy] = entry;
         const image = card.frontImage;

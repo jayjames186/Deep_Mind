@@ -24,10 +24,21 @@ assert.equal(art.cards({...set,group:'Other'}),set.cards);
 assert.equal(art.cards({...set,title:'03 Blender'})[1].studioDiagram,undefined);
 const manifest = fs.readFileSync(__dirname+'/studio-art.js','utf8');
 const ids = [...manifest.matchAll(/"([0-9]{2}-[0-9]{2})"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,136);
-const drawings = [...manifest.matchAll(/"(drawing-[0-9]{2})"/g)].map(m=>m[1]);
-assert.deepEqual(drawings,Array.from({length:30},(_,i)=>'drawing-'+String(i+1).padStart(2,'0')));
-ids.push(...drawings);
+assert.equal(new Set(ids).size,125);
+for(const prefix of ['drawing','modeling']){
+  const illustrations = [...manifest.matchAll(new RegExp('"('+prefix+'-[0-9]{2})"','g'))].map(m=>m[1]);
+  assert.deepEqual(illustrations,Array.from({length:30},(_,i)=>prefix+'-'+String(i+1).padStart(2,'0')));
+  ids.push(...illustrations);
+}
+const boot = {front:'How can you turn a cube into a simple boot with few faces?'};
+const oldBoot = 'data:image/webp;base64,'+fs.readFileSync(__dirname+'/studio-art/02-03.webp').toString('base64');
+const modelSet = {...set,title:'02 3D modeling techniques',cards:[boot,{...boot,frontImage:oldBoot},{...boot,frontImage:custom.frontImage},blank]};
+const modelCards = art.cards(modelSet);
+assert.equal(modelCards[0].studioDiagram,'modeling-03');
+assert.equal(modelCards[1].studioDiagram,'modeling-03');
+assert.equal(modelCards[2],modelSet.cards[2]);
+assert.equal(modelCards[3],blank);
+assert.equal(art.cards({...modelSet,title:set.title})[0],boot);
 for(let i=1;i<=11;i++) ids.push(String(i).padStart(2,'0'));
 for(const id of ids)assert.equal(fs.readFileSync(__dirname+'/studio-art/'+id+'.webp').toString('ascii',8,12),'WEBP');
 console.log('Animation Studio artwork passed');
