@@ -24,8 +24,8 @@ assert.equal(art.cards({...set,group:'Other'}),set.cards);
 assert.equal(art.cards({...set,title:'03 Blender'})[1].studioDiagram,undefined);
 const manifest = fs.readFileSync(__dirname+'/studio-art.js','utf8');
 const ids = [...manifest.matchAll(/"([0-9]{2}-[0-9]{2})"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,112);
-for(const prefix of ['drawing','modeling','blender']){
+assert.equal(new Set(ids).size,95);
+for(const prefix of ['drawing','modeling','blender','photoshop']){
   const illustrations = [...manifest.matchAll(new RegExp('"('+prefix+'-[0-9]{2})"','g'))].map(m=>m[1]);
   assert.deepEqual(illustrations,Array.from({length:30},(_,i)=>prefix+'-'+String(i+1).padStart(2,'0')));
   ids.push(...illustrations);
@@ -48,6 +48,15 @@ assert.equal(blenderCards[1].studioDiagram,'blender-02');
 assert.equal(blenderCards[2],blenderSet.cards[2]);
 assert.equal(blenderCards[3],boot);
 assert.equal(art.cards({...blenderSet,title:modelSet.title})[0],mouse);
+const sky = {front:'How can you select a connected patch of flat sky in Photoshop without selecting similar blue clothes?'};
+const oldSky = 'data:image/webp;base64,'+fs.readFileSync(__dirname+'/studio-art/04-04.webp').toString('base64');
+const photoshopSet = {...set,title:'04 Photoshop',cards:[sky,{...sky,frontImage:oldSky},{...sky,frontImage:custom.frontImage},mouse]};
+const photoshopCards = art.cards(photoshopSet);
+assert.equal(photoshopCards[0].studioDiagram,'photoshop-04');
+assert.equal(photoshopCards[1].studioDiagram,'photoshop-04');
+assert.equal(photoshopCards[2],photoshopSet.cards[2]);
+assert.equal(photoshopCards[3],mouse);
+assert.equal(art.cards({...photoshopSet,title:blenderSet.title})[0],sky);
 for(let i=1;i<=11;i++) ids.push(String(i).padStart(2,'0'));
 for(const id of ids)assert.equal(fs.readFileSync(__dirname+'/studio-art/'+id+'.webp').toString('ascii',8,12),'WEBP');
 console.log('Animation Studio artwork passed');
