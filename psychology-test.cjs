@@ -5,19 +5,31 @@ const ctx=vm.createContext({document:{querySelector:getNode,querySelectorAll(){r
 const run=code=>vm.runInContext(code,ctx);
 run(fs.readFileSync(__dirname+'/app.js','utf8').replace(/init\(\);\s*$/,''));
 for(const file of ['overclock.js','psychology.js'])run(fs.readFileSync(__dirname+'/'+file,'utf8'));
-assert.equal(run('psychologyLessons.length'),7);
-for(let i=0;i<7;i++){
+assert.equal(run('psychologyLessons.length'),8);
+assert.equal(run('psychologyLessons[7].id'),'smiling');
+assert.equal(run('psychologyLessons[7].steps.length'),3);
+assert.equal(run('psychologySources(psychologyLessons[7]).length'),5);
+assert.equal(run('new Set(psychologyLessons.map(psychologyImage)).size'),8);
+assert.equal(run("safeImage('psychology-art/../smiling.webp')"),'');
+for(let i=0;i<8;i++){
  run(`openPsychologyLesson(${i})`);assert.ok(getNode('#psychology').innerHTML.includes('TRY THE SCENARIO'));assert.ok(getNode('#psychology').innerHTML.includes('rel="noopener noreferrer"'));
+ const image=run(`psychologyImage(psychologyLessons[${i}])`);
+ assert.ok(getNode('#psychology').innerHTML.includes(image));
+ assert.ok(run(`psychologyLessons[${i}].alt.length>10`));
+ assert.equal(fs.readFileSync(__dirname+'/'+image).toString('ascii',8,12),'WEBP');
  run(`answerPsychology((psychologyLessons[${i}].correct+1)%3,{classList:{add(){}}})`);assert.equal(run('psychologyAnswered'),false);
  run(`answerPsychology(psychologyLessons[${i}].correct,{classList:{add(){}}})`);assert.equal(run('psychologyAnswered'),true);
  run(`answerPsychology(psychologyLessons[${i}].correct,{classList:{add(){}}})`);
 }
-assert.equal(run('ocStats().tracks.psychology'),175);assert.equal(run('ocStats().tracks.mind'),0);
-run('openPsychologyLesson(0);answerPsychology(psychologyLessons[0].correct,{classList:{add(){}}})');assert.equal(run('ocStats().tracks.psychology'),175);assert.ok(getNode('#psychFeedback').textContent.includes('already been recorded today'));
+assert.equal(run('ocStats().tracks.psychology'),200);assert.equal(run('ocStats().tracks.mind'),0);
+run('openPsychologyLesson(0);answerPsychology(psychologyLessons[0].correct,{classList:{add(){}}})');assert.equal(run('ocStats().tracks.psychology'),200);assert.ok(getNode('#psychFeedback').textContent.includes('already been recorded today'));
 getNode('#psychReflection').listeners.input({target:{value:'PRIVATE REFLECTION'}});assert.equal(run('psychologyNotes.happiness'),'PRIVATE REFLECTION');
 assert.ok(!saved.get('deep-mind:overclock-v1').includes('PRIVATE REFLECTION'));
-run('renderPsychology()');assert.ok(getNode('#psychology').innerHTML.includes('7 / 7'));
-let exported;ctx.capture=value=>exported=value;run('exportSets=capture');getNode('#psychExport').onclick();assert.equal(exported[0].cards.length,7);assert.ok(!JSON.stringify(exported).includes('PRIVATE REFLECTION'));assert.ok(exported[0].cards.every(c=>c.back.includes('https://')));
+run('renderPsychology()');assert.ok(getNode('#psychology').innerHTML.includes('8 / 8'));
+let exported;ctx.capture=value=>exported=value;run('exportSets=capture');getNode('#psychExport').onclick();assert.equal(exported[0].cards.length,8);assert.ok(!JSON.stringify(exported).includes('PRIVATE REFLECTION'));assert.ok(exported[0].cards.every(c=>c.back.includes('https://')));
+ctx.exported=exported;
+assert.ok(run("exported[0].cards.every(c=>safeImage(c.frontImage)&&c.frontImage===c.backImage)"));
+assert.deepEqual(JSON.parse(run("JSON.stringify(validateImported(importDelimited(setsToCsv(exported),'psychology.csv'))[0].cards)")), JSON.parse(JSON.stringify(exported[0].cards)));
 run('openPsychologyLesson(0)');assert.ok(getNode('#psychology').innerHTML.includes('PRIVATE REFLECTION'));getNode('#psychClear').onclick();assert.equal(run('psychologyNotes.happiness'),'');
 assert.ok(run("psychologyLessons.find(l=>l.id==='expressions').intro.includes('context')")||run("psychologyLessons.find(l=>l.id==='expressions').intro.includes('Context')"));
-console.log('Passed: seven sourced lessons, wrong/correct answers, Psychology-only XP, daily deduplication, saved completion, session-only notes, clear notes, and CSV export.');
+console.log('Passed eight illustrated lessons, wrong/correct answers, Psychology XP, daily deduplication, saved completion, session-only notes, clear notes, and CSV export.');

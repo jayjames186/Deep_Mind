@@ -1,0 +1,50 @@
+.psych-feature {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  background:linear-gradient(115deg,#24213e,#13223b 60%);
+  border:1px solid #544d79;
+  border-radius:16px;
+  overflow:hidden;
+}
+.psych-feature>div {padding:clamp(22px,3vw,42px);align-self:center}
+.psych-feature .eyebrow,.psych-sources .eyebrow {color:#c6b2f6;margin:0 0 12px}
+.psych-feature h2 {font-size:clamp(24px,2.3vw,36px);line-height:1.2;letter-spacing:-.7px;margin:0}
+.psych-feature h2+p {font-size:15px;line-height:1.65;color:#bed0e6;margin:14px 0 22px;max-width:51ch}
+.psych-feature img {width:100%;height:100%;min-height:0;object-fit:cover;object-position:32% center}
+.psych-feature .primary {background:#d2bef9;color:#181030;border-color:transparent}
+.psych-feature .primary:hover {background:#e6d7ff}
+#psychology .psych-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+#psychology .psych-topic {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  padding:0 0 20px;
+  overflow:hidden;
+  white-space:normal;
+}
+.psych-topic img {width:100%;aspect-ratio:2;object-fit:cover;margin:0 0 18px}
+.psych-topic>*:not(img) {margin-inline:18px}
+.psych-topic .topic-number {font-size:10px;line-height:1.6;letter-spacing:1px;color:#bba8e0}
+.psych-topic h3 {margin-block:9px 8px;line-height:1.35}
+.psych-topic p {font-size:14px;color:#acc1d9;line-height:1.55;margin-block:0 20px}
+.psych-topic .topic-link {margin-top:auto;font-size:14px}
+.psych-photo {display:block;width:100%;aspect-ratio:2;object-fit:cover;border-radius:10px;margin-bottom:26px}
+.psych-lesson-layout {align-items:start}
+.psych-lesson .psych-ideas p,.psych-example p {font-size:15px;line-height:1.65}
+.psych-practice p:not(.eyebrow) {font-size:14px;line-height:1.65;color:#b4c8df}
+.psych-step {border-bottom:1px solid #31425c}
+.psych-step summary {cursor:pointer;padding:14px 0;line-height:1.4;color:#cdbbf1;font-size:14px}
+.psych-step p {margin-top:0}
+.psych-sources {border-top:1px solid #31425c;padding-top:20px;margin-top:23px}
+.psych-sources a {display:block;width:fit-content;line-height:1.5;font-size:14px}
+@media(max-width:1240px){
+  #psychology .psych-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .psych-feature {grid-template-columns:minmax(0,1fr)}
+  .psych-feature img {grid-row:1;aspect-ratio:2;height:auto}
+}
+@media(max-width:600px){
+  #psychology .psych-grid {grid-template-columns:minmax(0,1fr)}
+  .psych-photo {margin-bottom:20px}
+}
