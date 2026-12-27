@@ -8,7 +8,7 @@ const psychologyLessons=[
 {id:'thoughts',alt:'A passenger holding a phone looks out of a train window.',title:'Thoughts, feelings & perspective',tag:'CHECK THE STORY',summary:'Distinguish a thought from a fact and explore alternatives.',intro:'Thoughts, feelings, and behavior influence each other. An automatic thought may be understandable without being the only accurate interpretation.',ideas:[['Catch','Notice the thought that appeared.'],['Check','Ask what evidence supports it, what does not, and what else could explain the situation.'],['Reframe','Aim for a balanced or neutral interpretation, not a forced positive one.']],example:'“They have not replied, so they dislike me” could become “I do not know why they have not replied yet.”',practice:'Write an event, your first interpretation, the available evidence, and one balanced alternative.',question:'A friend has not replied. What is a balanced reframe?',answers:['“I do not know why yet; there may be several explanations.”','“They certainly hate me.”','“Everything will definitely be perfect.”'],correct:0,why:'A balanced thought respects uncertainty instead of replacing one unsupported certainty with another.',hint:'Look for the answer that fits the evidence you actually have.',source:'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/reframing-unhelpful-thoughts/',sourceName:'NHS · Reframing unhelpful thoughts'},
 {id:'stress',alt:'A woman takes a tea break outside with her laptop closed.',title:'Stress, recovery & resilience',tag:'RECOVERY IS A SKILL',summary:'Recognize overload and make space for support and recovery.',intro:'Stress can affect attention, sleep, and relationships. Resilience involves coping and adapting, including using support; it does not mean being unaffected by difficulties.',ideas:[['Notice overload','Look for changes in how you feel or function.'],['Prioritize','Choose what needs attention now and what can wait.'],['Recover and connect','Make room for rest, supportive people, and activities that help you settle.']],example:'On a demanding day, completing the essential task and postponing a less urgent one may be more helpful than trying to do everything.',practice:'List one current demand, one thing that can wait, and one source of support or recovery.',question:'Which choice reflects resilience?',answers:['Never resting or asking for help.','Adjusting priorities and using support when needed.','Treating stress as a personal failure.'],correct:1,why:'Coping can include flexibility, rest, and connection rather than pushing through every demand.',hint:'Look for a sustainable response to difficulty.',source:'https://www.nih.gov/health-information/your-healthiest-self-wellness-toolkits/emotional-wellness-toolkit',sourceName:'NIH · Emotional Wellness Toolkit'},
 {
-  id:'smiling', alt:'A student at a campus desk smiles while greeting a visitor.',title:'Smiling with confidence', tag:'LET GO OF THE GUESSWORK',
+  id:'smiling', alt:'A person at a welcome table smiles while greeting a visitor.',title:'Smiling with confidence', tag:'LET GO OF THE GUESSWORK',
   summary:'Share a smile when you want to, even if you feel a little self-conscious.',
   intro:'You’re about to say hello when a thought pops up. “What if my smile looks strange?” You can have that thought and still greet someone warmly. You get to choose when to smile.',
   ideas:[
@@ -17,14 +17,14 @@ const psychologyLessons=[
     ['Give yourself room to feel awkward','Try saying to yourself, “I can feel nervous and still be friendly.” Let your jaw relax. If a smile comes, let it be as small or as brief as feels comfortable. You can also nod or say hello.'],
     ['Put your attention back on the person','Listen for one detail in their reply and respond to it. If you start replaying the encounter later, ask, “Did I greet them the way I wanted to?” You can answer that even if they never smiled back.']
   ],
-  example:'At the CareerHub desk, you smile and say, “Good morning. How can I help?” The visitor keeps a serious face and asks about an interview. You say, “Let’s find your appointment.” You’ve already done what you set out to do.',
+  example:'At a community event, you smile and say, “Good morning. Can I help?” The visitor keeps a serious face and asks where to sign in. You point them to the right table. You’ve done what you set out to do.',
   practice:'Choose one greeting to try. Beforehand, write down what you worry might happen. Afterward, record just what you observed and one thing you did that felt like you.',
   steps:[
     ['With a friend','Think of a shared joke or a moment you enjoyed together. Let yourself smile as you say hello, without checking how it looks.'],
-    ['Around campus','Try a brief smile or nod as you pass a classmate. Keep walking at your usual pace. There’s no need to look back for a reaction.'],
-    ['At the front desk','Say “Welcome” with a smile if it feels right. Shift your attention to the visitor’s first question. What do they need?']
+    ['On a walk','Try a brief smile or nod as you pass a neighbor. Keep walking at your usual pace. There’s no need to look back for a reaction.'],
+    ['At a gathering','Say “Welcome” with a smile if it feels right. Shift your attention to the visitor’s first question. What do they need?']
   ],
-  question:'You smile at a classmate. They glance at their phone and keep walking. What could you tell yourself?',
+  question:'You smile at a neighbor. They glance at their phone and keep walking. What could you tell yourself?',
   answers:[
     '“They looked down, so I must have made them uncomfortable.”',
     '“I wanted to say hello, and I did. I don’t know what they were thinking.”',
@@ -40,8 +40,164 @@ const psychologyLessons=[
     ['The spotlight effect · Gilovich and colleagues','https://pubmed.ncbi.nlm.nih.gov/10707330/'],
     ['Small steps for social worries · NHS','https://www.nhs.uk/mental-health/conditions/social-anxiety/']
   ]
+},
+{
+  id:'judgment', title:'Overcoming the fear of judgment', tag:'TEST A PREDICTION',
+  alt:'A pottery maker shows a handmade bowl to others in a workshop.',
+  summary:'Take one small social risk and check what actually happens.',
+  intro:'You’re holding a bowl you made. One side is higher than the other. You’d like to show it to the group, but you imagine everyone laughing. How much say should that prediction have in what you do next?',
+  ideas:[
+    ['Make the worry specific','“They’ll judge me” is hard to check. “Someone will laugh when I show my bowl” is a prediction you can compare with what happens. You can leave other people’s private opinions unknown.'],
+    ['Choose a step you can manage','Try showing one person first. You can feel nervous and still ask a question. If the situation feels unsafe or someone is treating you badly, you can step away.'],
+    ['Look for useful information','Listen to the words people actually use. If someone says, “The rim is uneven,” you can decide whether that detail matters to you. A comment about a bowl says very little about your ability to learn.'],
+    ['Give yourself a stopping point','Afterward, describe what happened in one sentence. Ask what you want to try next. If you catch yourself replaying every glance, turn your attention to the activity in front of you.']
+  ],
+  example:'You show the bowl to one person. They ask how you made the blue glaze. You still feel shy, but you get to talk about the part you enjoyed most.',
+  practice:'Write one prediction, one small action and one observable result. What did you learn, even if someone disagreed with you?',
+  steps:[
+    ['Start small','Tell a friend which movie you liked, even if their favorite is different.'],
+    ['Ask a question','At a gathering, ask someone to explain something you missed. Listen to their answer.'],
+    ['Share something unfinished','Show a rough draft to someone you trust. Ask for feedback on one detail you can change.']
+  ],
+  question:'You share an idea and someone frowns. What would help you check your prediction that they disliked it?',
+  answers:['Ask which parts they think would work and listen to their reply.','Apologize for the idea before they respond.','Replay their expression until you feel sure what it meant.'],
+  correct:0,
+  why:'A specific question gives you information you can use. A facial expression alone leaves room for several explanations.',
+  hint:'Which choice would give you new evidence?',
+  sourceName:'NHS · Small steps for social worries',source:'https://www.nhs.uk/mental-health/conditions/social-anxiety/',
+  moreSources:[['Gilovich and colleagues · The spotlight effect','https://pubmed.ncbi.nlm.nih.gov/10707330/']]
+},
+{
+  id:'conversation', title:'Social confidence & conversation skills', tag:'START AND FOLLOW UP',
+  alt:'Two people talking beside a bookstore display.',
+  summary:'Open a conversation, follow a detail and handle a quiet moment.',
+  intro:'A conversation can start with something you both notice. Once you’ve said hello, the other person’s answer can help you decide what to say next.',
+  ideas:[
+    ['Start with something you share','At a book swap, try “I’m looking for a mystery. Have you read any good ones lately?” A question about the setting gives the other person an easy way in.'],
+    ['Follow one detail','If they mention a detective who works alone, ask “What did you like about that character?” Then share a little of your own experience so the exchange feels mutual.'],
+    ['Leave room for a pause','Give the other person a moment to think. You might return to something they said, share a related thought or let the conversation end.'],
+    ['Notice when to wrap up','If someone says they need to go or keeps giving brief replies, try “Good talking with you. Enjoy the rest of your day.” They may simply have somewhere to be.']
+  ],
+  example:'“I just finished a story set on a train.” “What did you like about it?” “Everyone was a suspect.” “I love those. I always guess wrong.”',
+  practice:'Recall a detail from a recent conversation. Write a follow-up question and a short related thought you could share.',
+  steps:[
+    ['Open','Try “What brought you here today?” at a public event.'],
+    ['Continue','Listen for an activity or interest. Ask “How did you get into that?”'],
+    ['Finish','Try “Thanks for the recommendation. I’m going to look for that book.”']
+  ],
+  question:'Someone says, “I started growing herbs on my balcony.” Which reply invites them to share more about that interest?',
+  answers:['“I think everyone should have a garden.”','“Do you own your apartment?”','“What have you enjoyed growing so far?”'],
+  correct:2,
+  why:'The reply follows a detail they offered and gives them room to choose what to share.',
+  hint:'Listen for the activity they chose to tell you about.',
+  sourceName:'CDC · Starting a conversation and listening',source:'https://www.cdc.gov/emotional-well-being/conversations-matter/'
+},
+{
+  id:'presence', title:'Body language & personal presence', tag:'FIND A COMFORTABLE STANCE',
+  alt:'Two men sitting at an angle to each other in a garden, talking at a comfortable distance.',
+  summary:'Experiment with posture, gestures, eye contact and personal space.',
+  intro:'Think about talking on a walk. You can listen closely while both looking ahead. Presence can look different depending on the person, the activity and the setting.',
+  ideas:[
+    ['Find a position you can sustain','Sit or stand in a way that feels supported. If your shoulders are creeping upward, let them settle. Give your hands a comfortable place to rest or let them move as you speak.'],
+    ['Let your gaze move','Eye contact preferences vary across people and cultures. Look toward the speaker if that feels comfortable. A brief nod, a spoken acknowledgment or a relevant question can also show attention.'],
+    ['Leave space for choice','If someone moves back, give them space. When the setup matters, ask “Would you like to sit here or walk while we talk?”'],
+    ['Check the message','If you worry you looked distracted, respond to what the person said. “You mentioned the trip changed. What happened?” gives them a chance to continue.']
+  ],
+  example:'You’re sitting side by side in a garden. A friend talks about moving. You look at the plants together and ask, “What will you miss most about this place?”',
+  practice:'During a short conversation, try one adjustment that makes listening easier. Afterward, recall one detail you heard.',
+  steps:[
+    ['Posture','Notice where your weight rests. Adjust your position if you feel tense or uncomfortable.'],
+    ['Gesture','Use a natural hand movement to show the size or direction of something you describe.'],
+    ['Attention','Try a brief “I’m listening” when you need to look away.']
+  ],
+  question:'A friend looks down while listening, then summarizes your point accurately. What is a fair conclusion?',
+  answers:['They need a reminder to maintain eye contact.','Their reply shows they followed your point.','Looking down means they disagree.'],
+  correct:1,
+  why:'The summary is direct evidence of understanding. Gaze alone tells you little about what someone thinks.',
+  hint:'Which observation tells you what they understood?',
+  sourceName:'ASHA · Cultural differences in communication',source:'https://www.asha.org/practice-portal/professional-issues/cultural-responsiveness/'
+},
+{
+  id:'selftalk', title:'Overcoming negative self-talk', tag:'FIND FAIRER WORDS',
+  alt:'A woman looks over a pencil sketch of a pear at a table by a window.',
+  summary:'Turn a harsh label into a fair description and a useful next step.',
+  intro:'A drawing goes wrong and your first thought is “I’m terrible at this.” Listen for the moment when one frustrating detail turns into a verdict about you.',
+  ideas:[
+    ['Catch the exact words','Write down the thought as it came to you. Words such as “always,” “never” and “everything” are worth checking. What moment triggered that conclusion?'],
+    ['Check the whole picture','Name one thing that supports your concern and one detail it leaves out. The shadow might look flat while the outline captures the shape well. Both can be true.'],
+    ['Use a voice you would trust','Imagine a friend asking for honest feedback. Try “The shading needs work, and I can practice that.” Choose wording you actually believe.'],
+    ['Make the next action small','Pick a specific part to try again. For example, spend five minutes drawing just the shadow. You can also take a break and return later.']
+  ],
+  example:'“I ruin every drawing” becomes “I pressed too hard with the pencil this time. I’ll try a lighter line on scrap paper.”',
+  practice:'Write one harsh thought from today. Underline the broadest claim, then rewrite it with one concrete observation and one possible next step.',
+  steps:[
+    ['After a mistake','Replace “I’m careless” with the specific step you missed.'],
+    ['After a comparison','Name one skill you admire in someone else and one way to practice it.'],
+    ['After a setback','Ask what you would say to a friend who had the same difficult day.']
+  ],
+  question:'You forget one line during a talk and think, “I always mess everything up.” Which response is both accurate and useful?',
+  answers:['“I missed a line and finished the talk. I can mark that spot in my notes.”','“It went perfectly and everyone loved it.”','“I should avoid speaking until I can guarantee a flawless talk.”'],
+  correct:0,
+  why:'You acknowledge the mistake, include what went well and identify something you can change.',
+  hint:'Look for a statement that accounts for both the missed line and the rest of the talk.',
+  sourceName:'NHS Every Mind Matters · Reframing unhelpful thoughts',source:'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/reframing-unhelpful-thoughts/'
+},
+{
+  id:'boundaries', title:'Assertiveness & setting boundaries', tag:'SPEAK CLEARLY',
+  alt:'Two roommates talking in their kitchen, one gesturing with an open hand.',
+  summary:'State a preference, say no respectfully and respond to pushback.',
+  intro:'You can care about someone and still decline a request. Assertiveness gives both people room to have different needs.',
+  ideas:[
+    ['Pause before agreeing','If you tend to say yes immediately, give yourself time. Try “Let me check my plans. I’ll tell you this afternoon.” Then follow up.'],
+    ['Say what you can do','Use plain words about your own time or actions. “I can help until six” gives a clear limit. Offer an alternative only if you genuinely want to.'],
+    ['Separate a request from a boundary','“Could you lower the music?” asks someone to change something. “If it’s loud, I’ll move to the other room to read” describes an action you can take yourself.'],
+    ['Stay steady if someone pushes','Acknowledge the other person’s concern and repeat your limit briefly. If speaking up feels unsafe, prioritize getting support and finding a safer setting.']
+  ],
+  example:'A roommate asks you to do their dishes again. “I know you’ve had a long day. I’m washing my own dishes tonight. Can we work out a schedule tomorrow?”',
+  practice:'Choose a low-pressure request. Write a short answer that gives a clear yes, no or limit. Read it aloud and remove any promise you don’t mean.',
+  steps:[
+    ['Voice an opinion','Try “I see it differently. I’d prefer a quieter place.”'],
+    ['Decline an invitation','Try “Thanks for inviting me. I’m staying home tonight.”'],
+    ['Handle pushback','Try “I hear that you need help. I’m still unavailable tonight.”']
+  ],
+  question:'A friend asks you to help all day. You’re willing to help for one hour. Which answer communicates that limit clearly?',
+  answers:['“I’ll see what I can do.”','“You always expect too much from me.”','“I can help from ten to eleven. I’ll leave at eleven.”'],
+  correct:2,
+  why:'The time window lets your friend plan and gives you a specific limit you can follow through on.',
+  hint:'Which answer tells your friend exactly what to expect?',
+  sourceName:'Centre for Clinical Interventions · Assertiveness',source:'https://www.cci.health.wa.gov.au/resources/looking-after-yourself/assertiveness'
 }
 ];
+const psychologyGroups = [
+  {id:'wellbeing', title:'Wellbeing', lessons:['happiness','emotions','stress'],
+    future:['Sleep and daily routines','Recovering after a difficult week']},
+  {id:'confidence', title:'Self-confidence', lessons:['confidence','judgment','thoughts','selftalk'],
+    future:['Handling criticism','Letting go of perfectionism']},
+  {id:'social', title:'Social skills', lessons:['smiling','presence','conversation'],
+    future:['Joining a group conversation','Speaking in front of others']},
+  {id:'relationships', title:'Relationships', lessons:['understanding','expressions','boundaries'],
+    future:['Repairing a misunderstanding','Building trust over time']}
+];
+const psychologyPath=psychologyGroups.flatMap(group=>
+  group.lessons.map(id=>psychologyLessons.findIndex(l=>l.id===id))
+);
+let psychologyOrder=psychologyPath;
+function startPsychologyShuffle(previous) {
+  psychologyOrder=shuffled(psychologyPath);
+  // A new round should never begin with the lesson that just ended.
+  if(psychologyOrder[0]===previous && psychologyOrder.length>1){
+    [psychologyOrder[0],psychologyOrder[1]]=[psychologyOrder[1],psychologyOrder[0]];
+  }
+  openPsychologyLesson(psychologyOrder[0],psychologyOrder);
+}
+function movePsychology(direction){
+  const position=psychologyOrder.indexOf(psychologyCurrent)+direction;
+  if(position===psychologyOrder.length && psychologyOrder!==psychologyPath){
+    return startPsychologyShuffle(psychologyCurrent);
+  }
+  const next=(position+psychologyOrder.length)%psychologyOrder.length;
+  openPsychologyLesson(psychologyOrder[next],psychologyOrder);
+}
 let psychologyCurrent=0,psychologyAnswered=false;
 const psychologyNotes={};
 function psychologyCompleted(id){return typeof ocState!=='undefined'&&ocState.logs.some(l=>l.questId==='psychology:'+id);}
@@ -54,8 +210,8 @@ function psychologySources(lesson) {
 function exportPsychology() {
   exportSets([{
     id:'deep-mind-psychology', title:'Psychology — Everyday Skills',
-    description:'Wellbeing, confidence, empathy, expressions, emotions, thoughts, stress and smiling.',
-    cards:psychologyLessons.map(l => ({
+    description:'Wellbeing, self-confidence, social skills and relationships.',
+    cards:psychologyPath.map(i=>psychologyLessons[i]).map(l => ({
       front:l.question,
       back:[l.answers[l.correct], l.why, l.practice,
         ...(l.steps || []).map(([title,text])=>title+' — '+text),
@@ -64,46 +220,85 @@ function exportPsychology() {
     }))
   }]);
 }
+function psychologyGroupSection(group) {
+  const completed=group.lessons.filter(psychologyCompleted).length;
+  return `<section class="psych-group" aria-labelledby="psych-${group.id}">
+    <div class="psych-group-title">
+      <h2 id="psych-${group.id}" tabindex="-1">${esc(group.title)}</h2>
+      <span>${completed} / ${group.lessons.length} reviewed</span>
+    </div>
+    <div class="psych-grid">${group.lessons.map(id=>{
+      const index=psychologyLessons.findIndex(l=>l.id===id);
+      const lesson=psychologyLessons[index];
+      const number=String(psychologyPath.indexOf(index)+1).padStart(2,'0');
+      return `<button class="math-topic psych-topic" data-psych-lesson="${index}">
+        <img loading="lazy" src="${psychologyImage(lesson)}" alt="" decoding="async">
+        <span class="topic-number">${number} / ${esc(lesson.tag)}</span>
+        <h3>${esc(lesson.title)}</h3><p>${esc(lesson.summary)}</p>
+        <span class="topic-link">${psychologyCompleted(id)?'✓ Reviewed · revisit':'Start lesson ↗'}</span>
+      </button>`;
+    }).join('')}</div>
+  </section>`;
+}
 function renderPsychology(){
   show('psychology');
   const count=psychologyLessons.filter(l=>psychologyCompleted(l.id)).length;
-  const featured=psychologyLessons.findIndex(l=>l.id==='smiling');
-  const smile=psychologyLessons[featured];
+  const featured=psychologyLessons.findIndex(l=>l.id==='judgment');
+  const lesson=psychologyLessons[featured];
   $('#psychology').innerHTML=`
     <div class="heading-row"><div>
       <p class="eyebrow">OVERCLOCK / PSYCHOLOGY</p>
       <h1>Understand your inner world.</h1>
-      <p class="subtitle">Learn about feelings, build perspective, and connect more thoughtfully.</p>
+      <p class="subtitle">${count} / ${psychologyLessons.length} checks completed across ${psychologyGroups.length} groups</p>
     </div><button class="secondary" id="psychExport">Export lesson cards CSV</button></div>
     <div class="psych-feature">
       <div><p class="eyebrow">FEATURED LESSON</p>
-        <h2>${esc(smile.title)}</h2>
-        <p>What if I smile and they don’t smile back? Practice a friendly greeting without trying to guess what the other person thinks.</p>
-        <button class="primary" data-psych-lesson="${featured}">${psychologyCompleted(smile.id)?'Revisit':'Start'} lesson →</button>
+        <h2>${esc(lesson.title)}</h2>
+        <p>What if someone laughs at my work? Try a small experiment to find out how much of that worry is guesswork.</p>
+        <button class="primary" data-psych-lesson="${featured}">${psychologyCompleted(lesson.id)?'Revisit':'Start'} lesson →</button>
       </div>
-      <img src="${psychologyImage(smile)}" alt="${esc(smile.alt)}" decoding="async">
+      <img src="${psychologyImage(lesson)}" alt="${esc(lesson.alt)}" decoding="async">
     </div>
-    <div class="library-toolbar"><h2>Your learning path</h2><span class="max-progress">${count} / ${psychologyLessons.length} checks completed</span></div>
-    <div class="psych-grid">${psychologyLessons.map((l,i)=>`
-      <button class="math-topic psych-topic" data-psych-lesson="${i}">
-        <img loading="lazy" src="${psychologyImage(l)}" alt="" decoding="async">
-        <span class="topic-number">0${i+1} / ${esc(l.tag)}</span>
-        <h3>${esc(l.title)}</h3><p>${esc(l.summary)}</p>
-        <span class="topic-link">${psychologyCompleted(l.id)?'✓ Reviewed · revisit':'Start lesson ↗'}</span>
-      </button>`).join('')}</div>
+    <div class="psych-browse">
+      <nav aria-label="Go to a lesson group">${psychologyGroups.map(g=>`<button class="secondary" data-psych-group="${g.id}">${esc(g.title)}</button>`).join('')}</nav>
+      <button class="primary" id="psychShuffle"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3m4-6c2-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>Shuffle all ${psychologyLessons.length} lessons</button>
+    </div>
+    ${psychologyGroups.map(psychologyGroupSection).join('')}
+    <details class="psych-future"><summary>Ideas for future lessons</summary>
+      <div>${psychologyGroups.map(g=>`<div><h3>${esc(g.title)}</h3><ul>${g.future.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>
+    </details>
     <p class="psych-note">These lessons offer general education. If distress persists or disrupts daily life, a qualified mental health professional can offer individual support.</p>`;
   $('#psychExport').onclick=exportPsychology;
+  $('#psychShuffle').onclick=()=>startPsychologyShuffle();
+  $('#psychology').querySelectorAll('[data-psych-group]').forEach(button=>{
+    button.onclick=()=>{
+      const heading=$('#psych-'+button.dataset.psychGroup);
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start'});
+    };
+  });
 }
-function openPsychologyLesson(index){
+function openPsychologyLesson(index,order=psychologyPath){
   if(!Number.isInteger(index)||!psychologyLessons[index])return;
+  psychologyOrder=order;
   psychologyCurrent=index;
   psychologyAnswered=false;
   const l=psychologyLessons[index];
+  const group=psychologyGroups.find(g=>g.lessons.includes(l.id));
+  const position=order.indexOf(index);
+  const mixed=order!==psychologyPath;
+  const nextLabel=mixed && position===order.length-1?'Shuffle again':'Next lesson';
   show('psychology');
   $('#psychology').innerHTML=`
-    <button class="back-button" id="psychBack">← Psychology learning path</button>
-    <div class="study-top"><div><p class="eyebrow">PSYCHOLOGY / ${esc(l.tag)}</p>
-      <h1>${esc(l.title)}</h1></div><span>${index+1} / ${psychologyLessons.length}</span>
+    <div class="psych-controls">
+      <button class="back-button" id="psychBack">← All lessons</button>
+      <div class="actions">
+        <button class="secondary" id="psychPrevious" ${mixed && position===0?'disabled':''}>← Previous</button>
+        <button class="primary" id="psychAdvance">${nextLabel} →</button>
+      </div>
+    </div>
+    <div class="study-top"><div><p class="eyebrow">${esc(group.title.toUpperCase())} / ${esc(l.tag)}</p>
+      <h1 tabindex="-1" id="psychTitle">${esc(l.title)}</h1></div><span>${mixed?'Shuffle · ':''}${position+1} / ${order.length}</span>
     </div>
     <p class="max-intro">${esc(l.intro)}</p>
     <div class="psych-lesson-layout">
@@ -118,7 +313,7 @@ function openPsychologyLesson(index){
           <details class="psych-hint"><summary>Give me a hint</summary><p>${esc(l.hint)}</p></details>
           <p id="psychFeedback" role="status" aria-live="polite"></p>
         </div>
-        <div class="actions"><button class="primary" id="psychNext">${index===psychologyLessons.length-1?'Back to learning path':'Next lesson →'}</button></div>
+        <div class="actions"><button class="primary" id="psychNext">${nextLabel} →</button></div>
         <p class="psych-xp-note">Correct answers earn 25 Psychology XP once per lesson per local day.</p>
         <div class="psych-sources"><p class="eyebrow">FURTHER READING</p>
           ${psychologySources(l).map(([name,url])=>`<a class="max-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a>`).join('')}
@@ -137,7 +332,9 @@ function openPsychologyLesson(index){
       </aside>
     </div>`;
   $('#psychBack').onclick=renderPsychology;
-  $('#psychNext').onclick=()=>index===psychologyLessons.length-1?renderPsychology():openPsychologyLesson(index+1);
+  $('#psychPrevious').onclick=()=>movePsychology(-1);
+  $('#psychNext').onclick=$('#psychAdvance').onclick=()=>movePsychology(1);
+  $('#psychTitle').focus({preventScroll:true});
   $('#psychReflection').addEventListener('input',e=>{psychologyNotes[l.id]=e.target.value;});
   $('#psychClear').onclick=()=>{psychologyNotes[l.id]='';$('#psychReflection').value='';};
 }
