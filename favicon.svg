@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Deep Mind</title>
+  <defs>
+    <radialGradient id="night">
+      <stop stop-color="#16435b"/>
+      <stop offset="1" stop-color="#081629"/>
+    </radialGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#cefbff"/>
+      <stop offset=".48" stop-color="#68e3ff"/>
+      <stop offset="1" stop-color="#24abff"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="16" fill="url(#night)" stroke="#3284aa" stroke-width="3"/>
+  <path fill="url(#light)" fill-rule="evenodd" d="M32 5 C38 24 40 26 59 32 C40 38 38 40 32 59 C26 40 24 38 5 32 C24 26 26 24 32 5 Z
+    M32 22 Q35 29 42 32 Q35 35 32 42 Q29 35 22 32 Q29 29 32 22 Z"/>
+</svg>
