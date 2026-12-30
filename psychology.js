@@ -361,10 +361,60 @@ const psychologyLessons=[
   hint:'Which answer uses what you’ve seen and leaves room for what you don’t know?',
   sourceName:'NHS · Checking the evidence for a thought',source:'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/reframing-unhelpful-thoughts/',
   moreSources:[['NHS · Open conversations and healthy relationships','https://www.nhs.uk/every-mind-matters/lifes-challenges/maintaining-healthy-relationships-and-mental-wellbeing/']]
+},
+{
+  id:'enthusiasm', title:'Speaking with more enthusiasm', tag:'VOCAL VARIETY',
+  alt:'A man in a blue shirt reacts to a friend’s news at a photography exhibit.',
+  summary:'Try a change in pitch, a slower word or a short pause to let someone hear what excites you.',
+  intro:'A friend tells you their photo made it into a show. You’re excited for them, but “That’s great” comes out sounding like a routine reply. You can keep your usual volume and put a little more feeling into the part you mean most.',
+  ideas:[
+    ['Pick one word that matters','Say “They picked your photo!” twice. First, stretch “picked” a little to celebrate the win. Then give “your” that extra time. Notice how the second version brings the focus back to your friend. Which sounds more like you?'],
+    ['Let your pitch move a little','Pitch is how high or low your voice sounds. Try “That’s amazing!” Let your voice rise slightly on the middle syllable of “amazing” and settle at the end. Stay in a comfortable range. If it feels forced, try slowing that word instead.'],
+    ['Give the good news a beat','Try “You did it!” Pause for a moment. Then add “I know how long you worked on that.” Leaving space between the two thoughts gives the first one time to land. If your friend starts talking, let them take the turn.'],
+    ['Match the moment','Listen to how the other person feels. If they’re thrilled, share some of that energy. If they sound nervous, a quieter “I’m glad you told me. How are you feeling about it?” may fit better.']
+  ],
+  example:'Your friend says, “Remember the picture we took at sunrise? The gallery picked it.” You say, “The sunrise one?” with a little lift on “sunrise.” After their nod, you add, “I love that shot. When can I see it on the wall?”',
+  steps:[
+    ['Try a greeting','Say “Good to see you” the way you usually do. Try it again, taking a little more time on “good.” Keep the version that feels welcoming and natural.'],
+    ['Celebrate a win','Imagine someone passed a tough exam. Try “You passed!” at your regular volume. Let the pitch lift a little on “passed,” then pause before asking how they found out.'],
+    ['Share your own interest','Finish “My favorite part was…” with one detail. Say it once at an even pace and once with a pause before that detail. Which version makes your favorite part easier to hear?']
+  ],
+  practice:'Pick a line you say often. Write it down and underline one word on paper or put it in capitals in your notes. Say it twice at the same volume. Change only the timing or pitch of that word. Which version sounds like you on a good day?',
+  question:'A friend says, “I got the part!” You want your excitement to come through without raising your volume. What could you try?',
+  answers:['Give “got” a little lift in “You got it!” Pause, then ask which scene they’re most excited about.','Say “That’s great, tell me everything” as fast as you can in one even tone.','Keep every word at the same pitch and make the whole sentence louder.'],
+  correct:0, why:'A small pitch change highlights the win. The pause leaves room for a reply, and the question shows what you’re excited to hear about.',
+  hint:'Which response changes the sound of one word while keeping your voice comfortable?',
+  sourceName:'University of Tennessee · Vocal delivery',source:'https://cci.utk.edu/tops/resources-for-students/delivery-skills/vocal-delivery/',
+  moreSources:[['Stanford · Vocal variety and emphasis','https://oralcommprogram.stanford.edu/presentation-and-delivery/delivery']]
+},
+{
+  id:'engagement', title:'Showing you’re listening and you care', tag:'VISIBLE ATTENTION',
+  alt:'A woman follows along as a friend shows her the roof of a wooden model.',
+  summary:'Use a small gesture, a specific reply and a follow-up to show someone you’re paying attention.',
+  intro:'You can be listening closely while your face stays quiet. The other person can’t always tell. A small sign of attention can help, especially when you don’t have much to say.',
+  ideas:[
+    ['Make your attention visible','Pause what you’re doing, set the phone aside or turn a little toward the speaker. If they’re showing you something, look at it together. You can follow the conversation without holding eye contact.'],
+    ['Let them know you’re following','At a natural pause, try a nod, “I’m with you” or “What happened next?” Pick one that fits. If you need a moment to think, say “I’m taking that in.” You can stay quiet while they finish.'],
+    ['Respond to a detail','Listen for what mattered to them. If a friend says they rebuilt a model three times, try “Three tries! What finally worked?” If they sound discouraged, try “That sounds frustrating. Did I get that right?” Then listen to the answer.'],
+    ['Check what would help','When someone shares a problem, ask “Would you like ideas, or do you want me to listen?” If you offer help, choose something you can follow through on. Next time you see them, ask about the part they cared about.']
+  ],
+  example:'Your friend points to a model house. “I finally got the roof to stay on.” You put down your pencil, look at the joint and ask, “Was that the corner that kept slipping?” They show you how they fixed it. You’ve shown you remember what they were working on.',
+  steps:[
+    ['When you’re quiet','If someone asks “Are you listening?” try “Yes, I’m thinking about what you said about the interview. What happened after they called?” Use a detail you actually heard.'],
+    ['When your attention drifted','Put the distraction away. Try “I missed the last part. You were talking about the new schedule. What changed?” Give them time to answer.'],
+    ['When you have limited energy','Try “I have a few minutes before class, and I’d like to hear how it went.” If you have to go, acknowledge what they shared before you leave.']
+  ],
+  practice:'Think of one conversation coming up. Choose a comfortable way to show attention. Afterward, write down one detail you remember and one question you could ask when you next see them.',
+  question:'A friend says, “I spent all weekend on that model, and the roof fell off again.” You’re unsure whether they want help. Which reply shows you heard them and gives them a choice?',
+  answers:['“I know what glue you should use.” Start looking it up on your phone.','“At least the rest looks good!” Smile and move to a lighter topic.','“After a whole weekend? That sounds frustrating. Want to talk about it or figure it out together?”'],
+  correct:2, why:'You picked up on the time they invested and acknowledged how it might feel. Asking what they want gives them room to choose the kind of support that fits.',
+  hint:'Which reply mentions a detail from their story and lets them decide what comes next?',
+  sourceName:'CDC · How to listen and support someone',source:'https://www.cdc.gov/emotional-well-being/conversations-matter/',
+  moreSources:[['University of Iowa · Pointers for active listening','https://conflictmanagement.org.uiowa.edu/pointers-active-listening']]
 }
 ];
 const psychologyGroups = [
-  {id:'social', title:'Social skills', lessons:['listening','voice','conversation','smiling','presence'],
+  {id:'social', title:'Social skills', lessons:['listening','voice','enthusiasm','engagement','conversation','smiling','presence'],
     future:['Joining a group conversation','Speaking in front of others']},
   {id:'habits', title:'Daily habits', lessons:['starting','tidying','sleep','effort'],
     future:['Planning a busy week','Getting back on track after a setback']},
@@ -422,9 +472,14 @@ function psychologyGroupSection(group) {
   return `<section class="psych-group" aria-labelledby="psych-${group.id}">
     <div class="psych-group-title">
       <h2 id="psych-${group.id}" tabindex="-1">${esc(group.title)}</h2>
-      <span>${completed} / ${group.lessons.length} reviewed</span>
+      <span class="psych-reviewed">${completed} / ${group.lessons.length} reviewed</span>
+      <div class="psych-pager" hidden>
+        <span aria-live="polite" aria-atomic="true"></span>
+        <button type="button" aria-controls="psych-row-${group.id}" aria-label="Previous ${esc(group.title)} lessons">←</button>
+        <button type="button" aria-controls="psych-row-${group.id}" aria-label="Next ${esc(group.title)} lessons">→</button>
+      </div>
     </div>
-    <div class="psych-grid">${group.lessons.map(id=>{
+    <div class="psych-grid" id="psych-row-${group.id}">${group.lessons.map(id=>{
       const index=psychologyLessons.findIndex(l=>l.id===id);
       const lesson=psychologyLessons[index];
       const number=String(psychologyPath.indexOf(index)+1).padStart(2,'0');
@@ -437,10 +492,57 @@ function psychologyGroupSection(group) {
     }).join('')}</div>
   </section>`;
 }
+let psychologyRowObserver;
+function setupPsychologyRow(row){
+  const pager=row.parentElement.querySelector('.psych-pager');
+  const [prev,next]=pager.querySelectorAll('button');
+  const range=pager.querySelector('span');
+  const cards=Array.from(row.children);
+  let first=0,visible=cards.length,width=0;
+  function update(){
+    if(pager.hidden||!row.clientWidth)return;
+    const stride=cards[1].offsetLeft-cards[0].offsetLeft;
+    first=Math.min(cards.length-visible,Math.max(0,Math.round(row.scrollLeft/stride)));
+    prev.disabled=first===0;
+    next.disabled=first+visible===cards.length;
+    const label=(visible===1?String(first+1):`${first+1}–${first+visible}`)+` of ${cards.length}`;
+    if(range.textContent!==label)range.textContent=label;
+  }
+  function resize(){
+    if(!row.clientWidth||row.clientWidth===width)return;
+    width=row.clientWidth;
+    const gap=parseFloat(getComputedStyle(row).columnGap);
+    const minCardWidth=230;
+    const count=Math.max(1,Math.floor((width+gap)/(minCardWidth+gap)));
+    visible=Math.min(count,cards.length);
+    first=Math.min(first,cards.length-visible);
+    row.style.gridAutoColumns=`calc((100% - ${gap*(visible-1)}px) / ${visible})`;
+    pager.hidden=visible===cards.length;
+    row.scrollLeft=cards[first].offsetLeft-cards[0].offsetLeft;
+    update();
+  }
+  function move(direction){
+    const target=Math.max(0,Math.min(first+direction*visible,cards.length-visible));
+    row.scrollTo({left:cards[target].offsetLeft-cards[0].offsetLeft,
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  prev.onclick=()=>move(-1);
+  next.onclick=()=>move(1);
+  row.addEventListener('scroll',update,{passive:true});
+  row.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+    e.preventDefault();
+    const target=cards.indexOf(e.target)+(e.key==='ArrowLeft'?-1:1);
+    cards[target]?.focus();
+  });
+  resize();
+  return resize;
+}
 function renderPsychology(){
+  psychologyRowObserver?.disconnect();
   show('psychology');
   const count=psychologyLessons.filter(l=>psychologyCompleted(l.id)).length;
-  const featured=psychologyLessons.findIndex(l=>l.id==='checkin');
+  const featured=psychologyLessons.findIndex(l=>l.id==='enthusiasm');
   const lesson=psychologyLessons[featured];
   $('#psychology').innerHTML=`
     <div class="heading-row"><div>
@@ -467,6 +569,11 @@ function renderPsychology(){
     <p class="psych-note">These lessons offer general education. If distress persists or disrupts daily life, a qualified mental health professional can offer individual support.</p>`;
   $('#psychExport').onclick=exportPsychology;
   $('#psychShuffle').onclick=()=>startPsychologyShuffle();
+  const resizeRows=Array.from($('#psychology').querySelectorAll('.psych-grid'),setupPsychologyRow);
+  if(typeof ResizeObserver!=='undefined'){
+    psychologyRowObserver=new ResizeObserver(()=>resizeRows.forEach(resize=>resize()));
+    psychologyRowObserver.observe($('#psychology'));
+  }
   $('#psychology').querySelectorAll('[data-psych-group]').forEach(button=>{
     button.onclick=()=>{
       const heading=$('#psych-'+button.dataset.psychGroup);
@@ -477,6 +584,7 @@ function renderPsychology(){
 }
 function openPsychologyLesson(index,order=psychologyPath){
   if(!Number.isInteger(index)||!psychologyLessons[index])return;
+  psychologyRowObserver?.disconnect();
   psychologyOrder=order;
   psychologyCurrent=index;
   psychologyAnswered=false;
@@ -528,7 +636,12 @@ function openPsychologyLesson(index,order=psychologyPath){
         <p class="psych-practice-footer">You can skip the exercise. XP comes from the knowledge check.</p>
       </aside>
     </div>`;
-  $('#psychBack').onclick=renderPsychology;
+  $('#psychBack').onclick=()=>{
+    renderPsychology();
+    const card=$(`.psych-grid [data-psych-lesson="${index}"]`);
+    card.focus({preventScroll:true});
+    card.scrollIntoView({block:'center',inline:'nearest'});
+  };
   $('#psychPrevious').onclick=()=>movePsychology(-1);
   $('#psychNext').onclick=$('#psychAdvance').onclick=()=>movePsychology(1);
   $('#psychTitle').focus({preventScroll:true});

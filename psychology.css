@@ -13,7 +13,36 @@
 .psych-feature img {width:100%;height:100%;min-height:0;object-fit:cover;object-position:32% center}
 .psych-feature .primary {background:#d2bef9;color:#181030;border-color:transparent}
 .psych-feature .primary:hover {background:#e6d7ff}
-#psychology .psych-grid {grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+#psychology .psych-grid {
+  grid-template-columns:none;
+  grid-auto-flow:column;
+  grid-auto-columns:100%;
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;
+  padding-block:4px;
+}
+.psych-grid .psych-topic {scroll-snap-align:start;min-width:0}
+.psych-grid .psych-topic:focus-visible {outline-offset:-4px}
+.psych-group:has(.psych-pager:not([hidden])) .psych-grid {scrollbar-width:none}
+.psych-reviewed {margin-left:auto}
+.psych-pager {display:flex;align-items:center;gap:8px}
+.psych-pager span {min-width:7ch;text-align:right;font-variant-numeric:tabular-nums;margin-right:4px}
+.psych-pager button {
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:1px solid #59698e;
+  background:#15243a;
+  padding:0;
+  color:#d5c5ff;
+  font-size:22px;
+  line-height:1;
+}
+.psych-pager button:enabled:hover {background:#2b3657;border-color:#c5adff;color:white}
+.psych-pager button:disabled {opacity:.45;cursor:default}
 .psych-controls,.psych-browse,.psych-group-title {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .psych-controls {margin:22px 0 32px}
 .psych-controls .back-button {margin:0}
@@ -53,21 +82,23 @@
 .psych-step p {margin-top:0}
 .psych-sources {border-top:1px solid #31425c;padding-top:20px;margin-top:23px}
 .psych-sources a {display:block;width:fit-content;line-height:1.5;font-size:14px}
-@media(max-width:1240px){
-  #psychology .psych-grid {grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
-  #psychology .psych-grid:has(:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media(max-width:760px){
   .psych-feature {grid-template-columns:minmax(0,1fr)}
   .psych-feature img {grid-row:1;aspect-ratio:2;height:auto}
 }
 @media(max-width:600px){
-  #psychology .psych-group .psych-grid {grid-template-columns:minmax(0,1fr)}
   .psych-browse nav {width:100%;display:grid;grid-template-columns:1fr 1fr}
   .psych-browse nav button,.psych-controls .actions button {font-size:14px;white-space:normal;padding-inline:6px}
   #psychShuffle,.psych-controls .actions {width:100%}
   .psych-controls .actions button {flex:1}
   .psych-group-title {gap:8px}
   .psych-group-title h2 {font-size:19px}
+  .psych-pager {margin-left:auto}
   .psych-photo {margin-bottom:20px}
+}
+@media(max-width:520px){
+  .psych-group-title {display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+  .psych-group-title .psych-reviewed {margin:0;grid-column:1}
+  .psych-pager {grid-column:2;grid-row:1 / 3}
+  .psych-pager span {min-width:0;margin-right:0}
 }

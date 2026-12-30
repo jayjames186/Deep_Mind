@@ -6,8 +6,8 @@ const run=code=>vm.runInContext(code,ctx);
 run(fs.readFileSync(__dirname+'/app.js','utf8').replace(/init\(\);\s*$/,''));
 for(const file of ['overclock.js','psychology.js'])run(fs.readFileSync(__dirname+'/'+file,'utf8'));
 const lessonCount=run('psychologyLessons.length');
-assert.equal(lessonCount,21);
-for(const id of ['listening','voice','starting','tidying','sleep','effort','checkin','greetings']){
+assert.equal(lessonCount,23);
+for(const id of ['listening','voice','starting','tidying','sleep','effort','checkin','greetings','enthusiasm','engagement']){
  const lesson=run("psychologyLessons.find(l=>l.id==='"+id+"')");
  assert.equal(lesson.steps.length,3);
  assert.equal(lesson.answers.length,3);

@@ -122,7 +122,7 @@ Publish `overclock.js` and `overclock.css` alongside the other site files. Run `
 
 ## Psychology
 
-Psychology includes 21 illustrated lessons in Social skills, Daily habits, Wellbeing, Self-confidence and Relationships. Start with [Checking in without a long conversation](./?psychology=checkin) and [Why am I always the first to say hello?](./?psychology=greetings) or open a specific lesson using its ID in the psychology query parameter. Daily habits covers procrastination, tidying, sleep schedules and focused effort. Each lesson has a scenario, a hint, practice and further reading. Correct checks earn 25 Psychology XP once per lesson per local day. Reflection notes clear on reload and stay out of logs and CSV exports. Include `psychology.js`, `psychology.css` and `psychology-art/` when publishing. Run `node psychology-test.cjs` for navigation, XP and CSV checks.
+Psychology includes 23 illustrated lessons in Social skills, Daily habits, Wellbeing, Self-confidence and Relationships. When a group overflows, use the row arrows, swipe, or focus a card and press the left and right arrow keys. Start with [Speaking with more enthusiasm](./?psychology=enthusiasm) and [Showing you care](./?psychology=engagement) or open a specific lesson using its ID in the psychology query parameter. Daily habits covers procrastination, tidying, sleep schedules and focused effort. Each lesson has a scenario, a hint, practice and further reading. Correct checks earn 25 Psychology XP once per lesson per local day. Reflection notes clear on reload and stay out of logs and CSV exports. Include `psychology.js`, `psychology.css` and `psychology-art/` when publishing. Run `node psychology-test.cjs` for navigation, XP and CSV checks.
 
 ## Mobile and tablet layout
 
