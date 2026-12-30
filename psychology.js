@@ -166,15 +166,162 @@ const psychologyLessons=[
   why:'The time window lets your friend plan and gives you a specific limit you can follow through on.',
   hint:'Which answer tells your friend exactly what to expect?',
   sourceName:'Centre for Clinical Interventions · Assertiveness',source:'https://www.cci.health.wa.gov.au/resources/looking-after-yourself/assertiveness'
+},
+{
+  id:'listening', title:'How to stop interrupting', tag:'TAKING TURNS',
+  alt:'A man listens as his friend speaks across a café table.',
+  summary:'Catch yourself jumping in, give the other person the floor and still get your turn.',
+  intro:'You can be introverted and still jump in mid-sentence. Maybe you finally know what to say and worry you’ll lose the thought. Try listening for the end of their idea before you decide how to share yours.',
+  ideas:[
+    ['Catch the urge to jump in','Notice the moment you start rehearsing your reply. Hold on to one word from your idea, like “bus,” then listen for the rest of their sentence. You can come back to that word later.'],
+    ['Leave a little space','When they pause, take a quiet breath. They might be looking for a word. If you’re unsure, try “Was there more you wanted to say?”'],
+    ['Give the turn back','If you both start talking and they stop, pause right there. Say “Sorry, I cut you off. Go ahead.” Then wait. A short apology leaves them room to pick up the story.'],
+    ['Make room for your own voice','Once they finish, check what you heard. Then ask “Can I share an idea?” If you need quiet time, say when you can return to the conversation.']
+  ],
+  example:'“I missed the bus and my boss…” You start explaining a faster route, then stop. “Sorry, go on. What did your boss say?” Your friend finishes, “She offered me a ride. I’m wondering whether to accept.” Now you know what they wanted to talk about.',
+  steps:[
+    ['In a one-on-one chat','Ask a friend how their day went. Listen for one detail you didn’t expect. Ask about it before telling your own story.'],
+    ['When a group moves fast','Wait for a break, then say “Can I go back to what Sam said about the schedule?” You can bring your thought back even after the topic shifts.'],
+    ['When you need time alone','If you want to stay connected, try “I’m out of energy tonight. Can I text you tomorrow?” Pick a time you can keep. If you’ve gone quiet, reopen with “I’ve been away a while. How did your interview go?”']
+  ],
+  practice:'Think of a time two voices overlapped. What were you afraid you’d forget? Pick one word to hold that thought and write the sentence you’ll use to give the turn back.',
+  question:'You start telling a similar story while your friend is still speaking. They go quiet. What gives them the best chance to finish?',
+  answers:['“Sorry, I jumped in. You were saying something about your sister?” Then wait.','“I know exactly how you feel.” Finish your story quickly.','“Sorry, I do this all the time.” Explain why you interrupt.'],
+  correct:0, why:'The brief apology and the detail about their sister give your friend a place to restart. Waiting gives them time to do it.',
+  hint:'Who gets to speak next after each reply?',
+  sourceName:'University of Iowa · Pointers for active listening',source:'https://conflictmanagement.org.uiowa.edu/pointers-active-listening',
+  moreSources:[['CDC · Listening and staying in touch','https://www.cdc.gov/emotional-well-being/conversations-matter/']]
+},
+{
+  id:'voice', title:'Speaking up when your voice is quiet', tag:'BEING HEARD',
+  alt:'A student in a plum shirt speaks to a small group at a table.',
+  summary:'Find a comfortable volume and keep the last words of your sentence clear.',
+  intro:'When someone says “What?” it can feel like a comment on you. Treat it as information about what reached them. Distance, background noise and where you’re facing all make a difference.',
+  ideas:[
+    ['Get their attention first','Say their name or wait until they turn toward you. Turn toward them too. If a fan or a crowd is competing with your voice, try a quieter spot.'],
+    ['Try one comfortable increase','Let your shoulders settle. Take an easy breath and say one short phrase a little louder than usual. Keep it comfortable. If you feel strain or your voice is sore, stop and rest.'],
+    ['Finish the important words','If you run out of breath at the end, split a long thought in two. Try “Let’s meet upstairs.” Pause. “Room fourteen.” Give the room number as much attention as the first word.'],
+    ['Ask for specific feedback','Try “Could you hear the room number from there?” If a group still struggles to hear, reduce the distance or use a microphone when available.']
+  ],
+  example:'At a study table, you look down at your notebook as you say the meeting time. Someone asks you to repeat it. You turn toward the group and say, “We start at three.” A classmate replies, “Three works for me.”',
+  steps:[
+    ['Alone','Say “I’d like to add one thing” at an easy volume. Pause, then say it again with a little more sound on “one thing.”'],
+    ['With someone you trust','Sit across a table. Say a short sentence with a different time or place each round. Ask which words were easy to hear.'],
+    ['In a group','Prepare one sentence before a meeting. When there’s a pause, turn toward the group, take a breath and share it.']
+  ],
+  practice:'Write a sentence you often have to repeat. Which word matters most? Try it once in a quieter spot and notice what changes.',
+  question:'A friend misses your last few words beside a noisy coffee grinder. What would you try first?',
+  answers:['Repeat the whole sentence faster in one breath.','Raise your voice over the grinder until they nod.','Wait for the grinder to stop, face them and repeat the key words comfortably.'],
+  correct:2, why:'A quieter moment and a short repeat make the words easier to hear without forcing your voice.',
+  hint:'Which option changes the listening conditions?',
+  sourceName:'NIDCD · Taking care of your voice',source:'https://www.nidcd.nih.gov/health/taking-care-your-voice'
+},
+{
+  id:'starting', title:'Procrastination & getting started', tag:'THE FIRST FIVE MINUTES',
+  alt:'A pencil touches a blank sketchbook beside a timer and a phone turned face down.',
+  summary:'Turn a task you keep putting off into something you can start in five minutes.',
+  intro:'You sit down to sketch and suddenly your inbox looks interesting. Checking it offers a few minutes of relief from facing a blank page. Spotting that relief can help you choose what to do next.',
+  ideas:[
+    ['Name the part you’re avoiding','Finish “I keep putting this off because…” If you’re unsure what the assignment means, your first step might be to ask a question. If you’re worried the work will look bad, start with a rough version.'],
+    ['Choose a visible action','“Work on my portfolio” leaves you with another decision. “Draw three tiny layouts on scrap paper” tells you exactly where to put your pencil.'],
+    ['Tie it to a moment','Try “When I put my lunch plate away, I’ll set a five-minute timer and sketch at the table.” Put the paper out beforehand and move the phone out of reach.'],
+    ['Decide again when the timer rings','You can keep going or stop. If you stop, circle the most promising sketch and choose when you’ll work on it again.']
+  ],
+  example:'You’ve been waiting for a quiet afternoon to write an essay. After lunch you open the document and type one question the essay should answer. Underneath, you write a messy first answer. Now you have something to edit.',
+  steps:[
+    ['If it feels too big','Shrink “study all eight modules” to “answer the first card in Module 1.”'],
+    ['If you’re afraid of getting it wrong','Write a first attempt that only you will see. Leave polishing for another pass.'],
+    ['If you missed your start time','Use the next available opening. Try one minute after dinner instead of waiting for Monday.']
+  ],
+  practice:'Fill in “After ___, I’ll spend five minutes doing ___.” What will be on the page, screen or table when you finish?',
+  question:'Your presentation is due Friday. You have five minutes and keep browsing slide designs because you’re unsure what to say. What moves the talk forward?',
+  answers:['Save three more templates to compare tonight.','Write one sentence you want the audience to remember and a rough example.','Plan a longer work session after you feel more confident.'],
+  correct:1, why:'The sentence and example tackle the part you were avoiding. You can build a slide around them later.',
+  hint:'Which choice leaves you with part of the talk itself?',
+  sourceName:'Centre for Clinical Interventions · Overcoming procrastination',source:'https://www.cci.health.wa.gov.au/resources/looking-after-yourself/procrastination'
+},
+{
+  id:'tidying', title:'Keeping your space tidy', tag:'ONE SMALL AREA',
+  alt:'A woman puts a folded sweater into a basket beside a chair.',
+  summary:'Clear one spot you use every day and make it easier to put things back.',
+  intro:'If clothes always land on the same chair, that chair tells you something useful. It’s a convenient place to drop things. What could you put there to make tidying just as easy?',
+  ideas:[
+    ['Pick one job for the space','Choose a result you can see. “I can sit in the chair” or “My notebook lies flat on the desk” gives you a clear place to stop.'],
+    ['Start with one kind of item','Take cups to the sink, put dirty laundry in the hamper or gather loose papers in one tray. Finish one category before opening another drawer.'],
+    ['Put storage where you use it','If keys get lost near the door, put a bowl there. If you wear a sweater again before washing it, give it a hook beside the chair. Use what you already have.'],
+    ['Attach a quick tidy to something familiar','When you shut down your laptop, spend two minutes putting things back. If the same pile returns, try moving the container closer.']
+  ],
+  example:'At bedtime your desk is covered with mail, cups and pens. You carry the cups out, stack the mail in one tray and put the pens in a mug. There’s room to study in the morning. You set aside Saturday to sort the mail.',
+  steps:[
+    ['At the door','Pick a place for keys and headphones. Try putting both there the next time you come in.'],
+    ['At your desk','Clear a space the size of an open notebook. Leave the tools you need within reach.'],
+    ['Before bed','Pick up just the clothes on one chair. Separate laundry from things you’ll wear again.']
+  ],
+  practice:'Where does a pile keep coming back? Name the object, its easiest home and the moment you’ll put it away. Check tomorrow whether the spot works.',
+  question:'Every morning you move yesterday’s clothes from the chair to the bed. At night they go back on the chair. What could break the loop?',
+  answers:['Stack everything more neatly on the bed.','Wait until you have time to reorganize the whole closet.','Place a hamper and a hook near the chair, then sort clothes as you change.'],
+  correct:2, why:'Clean and dirty items now have easy destinations at the moment you take them off.',
+  hint:'Which option changes what happens when you get changed?',
+  sourceName:'Stanford · Organizing your physical workspace',source:'https://ctl.stanford.edu/students/organizing-your-physical-workspace'
+},
+{
+  id:'sleep', title:'Finding a regular sleep schedule', tag:'WINDING DOWN',
+  alt:'A reading lamp lights a closed book beside a bed at dusk.',
+  summary:'Choose a realistic wake-up time and build an evening routine that leaves room for sleep.',
+  intro:'You finally get the house to yourself at night. One more episode turns into three, and the alarm still goes off early. How could you keep some of that quiet time and still get the sleep you need?',
+  ideas:[
+    ['Start with your morning','Pick a wake-up time that fits your commitments on most days. Work backward to allow enough sleep for your age and needs, plus time to fall asleep. Your schedule may look different from a friend’s.'],
+    ['Make room for time alone','Schedule a little uninterrupted time earlier in the evening. Decide in advance which episode or activity will be your last. Turn off autoplay if it keeps you watching.'],
+    ['Give the evening a stopping point','Try a reminder to put screens away at least 30 minutes before bedtime. Dim the lights, get ready for tomorrow and read a few pages. Keep the bedroom quiet, dark and comfortably cool.'],
+    ['Look for a pattern','Aim for similar bedtimes and wake-up times each day. For a few days, note when you went to bed, when you got up and how rested you felt. If sleep problems keep happening, talk to a healthcare professional.']
+  ],
+  example:'You want to get up at 7 a.m. and have chosen 10:30 p.m. for bed. You move your show to 9, put your phone on its charger at 10 and read until you feel sleepy. Those times are an example. Choose yours around the sleep you need.',
+  steps:[
+    ['In the morning','Write tomorrow’s wake-up time and decide when you want to be in bed tonight.'],
+    ['After dinner','Pick one thing you enjoy doing alone. Give it a place in the evening before you start winding down.'],
+    ['When the reminder rings','Save your place, set your alarm and put the screen away. Choose a quiet activity you enjoy.']
+  ],
+  practice:'Write down your wake-up time, intended bedtime and screen-off time. Which part of your evening usually runs long? Pick one change to try tonight.',
+  question:'You want to be in bed at 11 p.m. A new episode usually starts automatically at 10:45. Which plan protects your wind-down time?',
+  answers:['Move the show earlier, disable autoplay and close the screen by 10:30.','Start the episode at 10:45 and watch it in bed.','Keep watching until you feel tired and move the alarm each morning.'],
+  correct:0, why:'Ending the show earlier gives you a predictable stretch of quiet time before bed while keeping an activity you enjoy.',
+  hint:'Which plan leaves at least half an hour away from screens before bed?',
+  sourceName:'CDC · Sleep needs by age and healthy sleep habits',source:'https://www.cdc.gov/sleep/about/index.html'
+},
+{
+  id:'effort', title:'Working hard & following through', tag:'FOCUSED PRACTICE',
+  alt:'A woodworker checks how closely the corners of a wooden frame fit together.',
+  summary:'Practice the hard part of a task, check your progress and come back to finish.',
+  intro:'You’ve put in an hour on a picture frame and the same corner still has a gap. You could keep sanding every edge. Or you could check which joint is off and spend your next round of effort there.',
+  ideas:[
+    ['Define a finish line','Pick one result you can check by the end of this work period. “Explain three terms without looking” gives you a way to find out what you’ve learned.'],
+    ['Give the hard part your attention','Choose a stretch of time you can protect, such as 20 minutes. Close unrelated tabs. If a different task pops into your head, write it down for later and return to the work.'],
+    ['Use mistakes as feedback','Compare your attempt with an example or ask someone to check one detail. Find the first place you went off track. Try that part again with one change.'],
+    ['Make it easy to return','Take a break, then look at what you finished. If work remains, leave yourself the next action and a time to do it. Protect your sleep so you can return rested.']
+  ],
+  example:'You get seven of ten flashcards right. You put the seven aside, explain each missed answer in your own words and check it. After a break, you try those three without looking. One still trips you up, so it goes first tomorrow.',
+  steps:[
+    ['Before work','Complete “By the end of this session I’ll be able to show ___.” Pick a stopping time.'],
+    ['When you get stuck','Point to the exact step you can’t explain. Try a worked example or ask one specific question.'],
+    ['At the end','Put the work away for a short break. Check one thing you improved and leave a note about where to resume.']
+  ],
+  practice:'Choose a skill you care about. What part do you usually avoid practicing? Set a goal for one focused session and decide how you’ll check your work.',
+  question:'You’ve rehearsed a talk twice. The opening is smooth, but you lose your place at the same transition. How would you spend the next ten minutes?',
+  answers:['Start from the beginning each time and hope the transition improves.','Practice the sentences on either side of the transition, then try them without notes.','Keep polishing the opening because you can hear it getting better.'],
+  correct:1, why:'You spend the time on the point where you get stuck and test whether you can now make the transition on your own.',
+  hint:'Which choice gives you repeated attempts at the difficult part and a way to check it?',
+  sourceName:'Caltech · Focused study sessions',source:'https://ctlo.caltech.edu/aboutctlo/whoweserve/undergraduates/learning-resources/learning/study-sessions'
 }
 ];
 const psychologyGroups = [
+  {id:'social', title:'Social skills', lessons:['listening','voice','conversation','smiling','presence'],
+    future:['Joining a group conversation','Speaking in front of others']},
+  {id:'habits', title:'Daily habits', lessons:['starting','tidying','sleep','effort'],
+    future:['Planning a busy week','Getting back on track after a setback']},
   {id:'wellbeing', title:'Wellbeing', lessons:['happiness','emotions','stress'],
-    future:['Sleep and daily routines','Recovering after a difficult week']},
+    future:['Making time for hobbies','Recovering after a difficult week']},
   {id:'confidence', title:'Self-confidence', lessons:['confidence','judgment','thoughts','selftalk'],
     future:['Handling criticism','Letting go of perfectionism']},
-  {id:'social', title:'Social skills', lessons:['smiling','presence','conversation'],
-    future:['Joining a group conversation','Speaking in front of others']},
   {id:'relationships', title:'Relationships', lessons:['understanding','expressions','boundaries'],
     future:['Repairing a misunderstanding','Building trust over time']}
 ];
@@ -210,7 +357,7 @@ function psychologySources(lesson) {
 function exportPsychology() {
   exportSets([{
     id:'deep-mind-psychology', title:'Psychology — Everyday Skills',
-    description:'Wellbeing, self-confidence, social skills and relationships.',
+    description:psychologyGroups.map(group=>group.title).join(' · '),
     cards:psychologyPath.map(i=>psychologyLessons[i]).map(l => ({
       front:l.question,
       back:[l.answers[l.correct], l.why, l.practice,
@@ -243,7 +390,7 @@ function psychologyGroupSection(group) {
 function renderPsychology(){
   show('psychology');
   const count=psychologyLessons.filter(l=>psychologyCompleted(l.id)).length;
-  const featured=psychologyLessons.findIndex(l=>l.id==='judgment');
+  const featured=psychologyLessons.findIndex(l=>l.id==='listening');
   const lesson=psychologyLessons[featured];
   $('#psychology').innerHTML=`
     <div class="heading-row"><div>
@@ -254,7 +401,7 @@ function renderPsychology(){
     <div class="psych-feature">
       <div><p class="eyebrow">FEATURED LESSON</p>
         <h2>${esc(lesson.title)}</h2>
-        <p>What if someone laughs at my work? Try a small experiment to find out how much of that worry is guesswork.</p>
+        <p>${esc(lesson.summary)}</p>
         <button class="primary" data-psych-lesson="${featured}">${psychologyCompleted(lesson.id)?'Revisit':'Start'} lesson →</button>
       </div>
       <img src="${psychologyImage(lesson)}" alt="${esc(lesson.alt)}" decoding="async">

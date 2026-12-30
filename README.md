@@ -122,7 +122,7 @@ Publish `overclock.js` and `overclock.css` alongside the other site files. Run `
 
 ## Psychology
 
-The Psychology section offers seven source-linked lessons on happiness, confidence, empathy, facial expressions, emotional regulation, reframing thoughts, and stress. Each has key ideas, an example, a scenario check, a hint, and optional session-only reflection notes. Notes are not exported or included in progress logs. Correct checks award 25 Psychology XP once per lesson per local day; XP measures participation rather than mental health. Lesson cards can be exported as CSV for the study library. Sources include NIMH, NIH, NHS, WHO, and APA. Content is educational, not diagnosis or therapy. Include `psychology.js` when publishing. Run `node psychology-test.cjs` for lesson and XP checks.
+Psychology includes 19 illustrated lessons in Social skills, Daily habits, Wellbeing, Self-confidence and Relationships. Start with [How to stop interrupting](./?psychology=listening) or open a specific lesson using its ID in the psychology query parameter. Daily habits covers procrastination, tidying, sleep schedules and focused effort. Each lesson has a scenario, a hint, practice and further reading. Correct checks earn 25 Psychology XP once per lesson per local day. Reflection notes clear on reload and stay out of logs and CSV exports. Include `psychology.js`, `psychology.css` and `psychology-art/` when publishing. Run `node psychology-test.cjs` for navigation, XP and CSV checks.
 
 ## Mobile and tablet layout
 
