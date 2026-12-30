@@ -311,6 +311,56 @@ const psychologyLessons=[
   correct:1, why:'You spend the time on the point where you get stuck and test whether you can now make the transition on your own.',
   hint:'Which choice gives you repeated attempts at the difficult part and a way to check it?',
   sourceName:'Caltech · Focused study sessions',source:'https://ctlo.caltech.edu/aboutctlo/whoweserve/undergraduates/learning-resources/learning/study-sessions'
+},
+{
+  id:'checkin', title:'Checking in without a long conversation', tag:'STAYING IN TOUCH',
+  alt:'Two classmates take a moment to talk at an art table.',
+  summary:'Show someone you remembered what matters to them, even when calls and texts feel like work.',
+  intro:'You might want someone to know you’re thinking of them and still dread a ringing phone, a long text thread or another plan for Saturday. Start with one person you’d like to keep in your life. What kind of contact would you actually enjoy, or at least feel willing to offer?',
+  ideas:[
+    ['Find the part you dread','Is it starting, getting stuck in a long conversation, or feeling responsible for fixing a problem? If it’s the length, try talking during a walk you already take together. If it’s the pressure to help, decide what you can offer before you ask.'],
+    ['Remember one small detail','Listen for something they care about, like a job interview or a new puppy. The next time you see them, ask “How did the interview go?” or “Did the puppy let you sleep?” If you rarely see each other, a short note works too. “Thinking of you on your first day. No need to reply.”'],
+    ['Let them choose how much to share','Give them time to answer. If they say “I’d rather leave it,” let it go. If they’ve had a hard day, try “That sounds rough. I’ve got a few minutes if you want to talk.” Only offer time you have.'],
+    ['Choose a rhythm you can keep','Tie a check-in to something that already happens, like seeing each other before class on Tuesdays. If you forget, start again the next time you meet. Ask what works for them, too.']
+  ],
+  example:'A classmate invited you out last week. You wanted a quiet evening and declined. Today you sit beside them and ask, “How was the concert? Did they play your favorite song?” They tell you about the encore. Class starts, and you’ve caught up without making another plan.',
+  steps:[
+    ['When calls and texts feel draining','Next time you see someone, try “I’m easier to catch in person. Want to walk to the bus stop together?” A familiar route gives the conversation a natural ending.'],
+    ['When you have little to give','Choose a small gesture you mean. Save someone a seat, share the notes they missed, or say “Good luck today” as you pass. You can do something kind even when you don’t feel especially warm.'],
+    ['When it’s been a while','Try “It’s good to see you. How’s the new job going?” If you missed a promise, acknowledge it briefly. “I said I’d check back and I forgot. I’m sorry. How did it go?”']
+  ],
+  practice:'Pick one person you want to stay connected with. Finish “Next time I see them at ___, I’ll ask about ___.” Add a closing line that sounds like you. Try it once and notice what felt manageable.',
+  question:'Your friend had a driving test yesterday. You want to hear how it went, but you only have the walk from class to the bus. What fits both needs?',
+  answers:['“How did the test go? I’ve got until the bus comes and I’d love to hear.”','“I’ll call tonight and we can talk for as long as you want,” even though you need the evening alone.','Wait until you have a whole afternoon free so the check-in feels worthwhile.'],
+  correct:0, why:'You remembered a detail and named the time you have. Your friend can share a little, say more later or pass.',
+  hint:'Which choice makes room for their answer and your own plans?',
+  sourceName:'CDC · How to listen and support someone',source:'https://www.cdc.gov/emotional-well-being/conversations-matter/',
+  moreSources:[['NHS · Checking in and setting boundaries','https://www.nhs.uk/every-mind-matters/lifes-challenges/maintaining-healthy-relationships-and-mental-wellbeing/']]
+},
+{
+  id:'greetings', title:'Why am I always the first to say hello?', tag:'MUTUAL EFFORT',
+  alt:'One student raises a hand in greeting while another looks down at a folder in a hallway.',
+  summary:'Make sense of a missed hello and decide how much effort feels right when you usually start things.',
+  intro:'It can sting to walk into a room and wonder whether anyone would speak to you if you stayed quiet. Wanting someone to notice you first makes sense, even if you prefer short conversations. A greeting can mean “I’m glad you’re here” without turning into a long chat.',
+  ideas:[
+    ['Separate two different experiences','“They rarely say hi first” and “They rarely respond when I say hi” describe different patterns. Think about what usually happens after you start. Do they turn toward you, ask a question or make room for you?'],
+    ['Leave their reasons open','They might be distracted, unsure whether you saw them, shy about starting, or trying to give you space. They might also prefer less contact. One quiet moment won’t tell you which explanation fits. You can leave the question open.'],
+    ['Notice effort beyond the first word','Over several encounters, look for ways they reach toward you. Do they save you a seat, remember something you mentioned or invite you along? Those gestures count. You can appreciate them and still wish they’d greet you first sometimes.'],
+    ['Ask for what you miss','With someone you trust, try “I like talking with you. I usually start our chats, and it would feel good if you came over and said hi sometimes.” Give them room to answer. If you keep getting little back, it’s okay to step back and spend time where interest feels mutual.']
+  ],
+  example:'You usually greet Lee first, but Lee brings an extra pencil for you and asks how your project went. With Pat, you usually get a short reply before Pat turns away. You might tell Lee that a wave would mean a lot and keep things brief with Pat. You can make both choices without knowing exactly what either person thinks.',
+  steps:[
+    ['After one missed hello','Describe what you saw or heard. “I waved. They walked past looking at a folder.” Add one possibility besides rejection. If they keep walking, let the moment pass.'],
+    ['With a familiar face','If you’d welcome a hello even on a quiet day, say so. “I’m usually quiet before class, but I’m always happy when you wave.”'],
+    ['When you’re tired of initiating','You can nod and go about your day, or simply take a break. You don’t have to keep score while you wait for someone to notice. Put your energy toward someone whose company you enjoy.']
+  ],
+  practice:'Think of one person. What usually happens before you say hello? What happens afterward? Write one sign of mutual interest you’ve noticed or one you wish were there. Choose whether to greet them, ask for more effort or give yourself some space.',
+  question:'A classmate rarely greets you first. When you say hello, they ask about your weekend and often invite you to sit with them. What does that pattern tell you?',
+  answers:['They’re definitely shy, so I’ll always have to start.','They show interest in other ways. I can still tell them I’d enjoy a hello first sometimes.','If I stop greeting them tomorrow, their reaction will tell me exactly how they feel.'],
+  correct:1, why:'You have evidence that they make an effort once you connect. Their reasons for waiting are still unclear, and your wish to be greeted matters too.',
+  hint:'Which answer uses what you’ve seen and leaves room for what you don’t know?',
+  sourceName:'NHS · Checking the evidence for a thought',source:'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/reframing-unhelpful-thoughts/',
+  moreSources:[['NHS · Open conversations and healthy relationships','https://www.nhs.uk/every-mind-matters/lifes-challenges/maintaining-healthy-relationships-and-mental-wellbeing/']]
 }
 ];
 const psychologyGroups = [
@@ -322,7 +372,7 @@ const psychologyGroups = [
     future:['Making time for hobbies','Recovering after a difficult week']},
   {id:'confidence', title:'Self-confidence', lessons:['confidence','judgment','thoughts','selftalk'],
     future:['Handling criticism','Letting go of perfectionism']},
-  {id:'relationships', title:'Relationships', lessons:['understanding','expressions','boundaries'],
+  {id:'relationships', title:'Relationships', lessons:['checkin','greetings','understanding','expressions','boundaries'],
     future:['Repairing a misunderstanding','Building trust over time']}
 ];
 const psychologyPath=psychologyGroups.flatMap(group=>
@@ -390,7 +440,7 @@ function psychologyGroupSection(group) {
 function renderPsychology(){
   show('psychology');
   const count=psychologyLessons.filter(l=>psychologyCompleted(l.id)).length;
-  const featured=psychologyLessons.findIndex(l=>l.id==='listening');
+  const featured=psychologyLessons.findIndex(l=>l.id==='checkin');
   const lesson=psychologyLessons[featured];
   $('#psychology').innerHTML=`
     <div class="heading-row"><div>

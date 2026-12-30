@@ -4,7 +4,7 @@ const uid = () => crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Mat
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function safeImage(value){
   if(typeof value!=='string')return '';
-  if(/^psychology-art\/(?:happiness|confidence|understanding|expressions|emotions|thoughts|stress|smiling|judgment|conversation|presence|selftalk|boundaries|listening|voice|starting|tidying|sleep|effort)\.webp$/.test(value))return value;
+  if(/^psychology-art\/(?:happiness|confidence|understanding|expressions|emotions|thoughts|stress|smiling|judgment|conversation|presence|selftalk|boundaries|listening|voice|starting|tidying|sleep|effort|checkin|greetings)\.webp$/.test(value))return value;
   if(/^spanish-art\/(?:0[1-9]|[12]\d|3[0-6])\.webp$/.test(value))return value;
   if(/^sentence-art\/(?:cafe|kitchen|market|bus|home|park|library|beach|phone|travel)\.webp$/.test(value))return value;
   if(/^careerhub-art\/(?:0[1-9]|[1-6]\d|7[0-2])\.webp$/.test(value))return value;
